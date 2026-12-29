@@ -1,0 +1,12 @@
+use relaton@1.0.0
+
+{
+type: relaton.bibliographic-item
+id: iso712
+identifier { docnumber: 712, edition: 2009 }
+title: Cereals and cereal products — Determination of moisture content
+contributor { name: ISO/TC 34, role: technical-committee }
+date: 2009
+language: en
+script: latn
+}

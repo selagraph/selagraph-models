@@ -1,0 +1,10 @@
+use pubid@1.0.0
+
+{
+type: pubid.iso
+docnumber: 17301
+partnumber: 1
+edition: 2
+stage: 30
+typed-stage: stage-30
+}

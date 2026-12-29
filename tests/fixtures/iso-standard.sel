@@ -1,0 +1,23 @@
+use iso-standard@1.0.0
+
+~~
+type: iso-standard.section.foreword
+
+The foreword.
+
+~~
+type: iso-standard.section.scope
+
+This document specifies minimum requirements for rice.
+
+~~ Test report
+type: iso-standard.section.clause
+
+The report.
+
+{
+type: iso-standard.requirement
+obligation: normative
+statement: The mass fraction of moisture shall not exceed 15 %.
+verification { method: test, criteria: "ISO 712" }
+}

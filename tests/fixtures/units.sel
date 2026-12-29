@@ -1,0 +1,9 @@
+use units@1.0.0
+
+{
+type: units.quantity
+surface: asciiunits
+value: 2.5
+unit: microgram
+uncertainty: 0.1
+}
