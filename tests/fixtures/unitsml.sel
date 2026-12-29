@@ -1,0 +1,22 @@
+use unitsml@1.0.0
+
+{
+type: unitsml.quantity
+surface: asciiunits
+value: 2.5
+unit: microgram
+uncertainty: 0.1
+}
+
+{
+type: unitsml.unit
+symbol: µg
+name: microgram
+dimension: mass
+}
+
+{
+type: unitsml.dimension
+symbol: M
+name: mass
+}

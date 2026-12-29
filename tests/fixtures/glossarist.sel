@@ -1,0 +1,10 @@
+use glossarist@1.0.0
+
+{
+type: glossarist.concept
+id: paddy
+designation { text: paddy, language: eng, status: preferred }
+designation { text: rough rice, language: eng, status: admitted }
+definition { text: rice in the husk, source: #iso7301 }
+related { type: broader, concept: #rice }
+}

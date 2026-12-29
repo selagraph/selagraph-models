@@ -1,0 +1,35 @@
+use cham@1.0.0
+
+~~ 論語
+type: cham.piece
+id: xue-er
+
+{
+type: cham.book
+id: analects
+title: 論語
+
+{
+type: cham.part
+id: xue-er-1
+
+子曰學而時習之，不亦說乎。
+
+{
+type: cham.annotation
+target: #m1
+kind: commentary
+layer: commentator
+overrides: #annotation-1
+}
+
+{ type: cham.reference, target: "xue-er#1", kind: see-also | }
+}
+}
+
+{
+type: cham.registry
+id: analects-registry
+kinds: [pron, meaning, person, place, event, date, allusion]
+names: [孔子, 朱熹]
+}

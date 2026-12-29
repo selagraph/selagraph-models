@@ -1,0 +1,24 @@
+use edoxen@1.0.0
+
+{
+type: edoxen.meeting
+id: cipm-2026
+body: CIPM
+date-range { start: 2026-03-10, end: 2026-03-11 }
+venue { type: physical, place: Sèvres }
+}
+
+{
+type: edoxen.decision
+id: resolution-2026-1
+kind: resolution
+date: 2026-03-11
+title: Adoption of the framework for rice quality
+approved-by: #cipm-2026
+
+{
+type: edoxen.voting
+counts { in-favour: 18, against: 1, abstain: 2 }
+record { person: #person-a, vote: in-favour }
+}
+}
