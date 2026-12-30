@@ -63,11 +63,11 @@ def verify_index(problems: list[str]) -> dict[str, dict]:
         if key in entries:
             problems.append(f"registry/index.yaml: duplicate entry `{key}`")
         entries[key] = entry
-        expected_path = REGISTRY / module / version / "model.lml"
+        expected_path = REGISTRY / module / version / "model.selm"
         path = ROOT / entry.get("path", "")
         if path != expected_path:
             problems.append(
-                f"registry/index.yaml: `{key}` path {entry.get('path')!r} is not registry/{module}/{version}/model.lml"
+                f"registry/index.yaml: `{key}` path {entry.get('path')!r} is not registry/{module}/{version}/model.selm"
             )
         if not path.is_file():
             problems.append(f"registry/index.yaml: `{key}` names missing file {entry.get('path')!r}")
@@ -78,7 +78,7 @@ def verify_index(problems: list[str]) -> dict[str, dict]:
             problems.append(
                 f"registry/index.yaml: `{key}` checksum is {entry.get('checksum')!r}, file has {actual!r}"
             )
-    for model_file in sorted(REGISTRY.glob("*/*/model.lml")):
+    for model_file in sorted(REGISTRY.glob("*/*/model.selm")):
         if model_file.resolve() not in indexed_files:
             problems.append(
                 f"registry/{model_file.relative_to(REGISTRY)}: model file is not listed in registry/index.yaml"
@@ -174,7 +174,7 @@ def verify_fixtures(entries: dict[str, dict], cli: str | None, problems: list[st
                     problems.append(
                         f"{fixture.relative_to(ROOT)}: lock version is {recorded.get('version')!r}, expected {version!r}"
                     )
-                if not str(recorded.get("location", "")).endswith(f"registry/{module}/{version}/model.lml"):
+                if not str(recorded.get("location", "")).endswith(f"registry/{module}/{version}/model.selm"):
                     problems.append(
                         f"{fixture.relative_to(ROOT)}: lock location {recorded.get('location')!r} is not the registry model"
                     )
@@ -193,7 +193,7 @@ def verify_fixtures(entries: dict[str, dict], cli: str | None, problems: list[st
                 )
                 continue
             if fixture.name == "relaton.sel":
-                tampered = temp / "registry" / "relaton" / "1.0.0" / "model.lml"
+                tampered = temp / "registry" / "relaton" / "1.0.0" / "model.selm"
                 tampered.write_text(tampered.read_text() + "\n// tampered\n")
                 result = run_cli(cli, ["check", str(temp_fixture)], temp, locked_env)
                 output = (result.stdout or result.stderr).strip()

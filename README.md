@@ -16,7 +16,7 @@ the model library catalogue is Selagraph R5. The models are imported with
 The registry layout is the one the engine's registry resolution reads:
 
 ```
-<registry>/<module>/<version>/model.lml
+<registry>/<module>/<version>/model.selm
 ```
 
 In this repository `<registry>` is [`registry/`](registry/):
@@ -24,14 +24,14 @@ In this repository `<registry>` is [`registry/`](registry/):
 ```
 registry/
   index.yaml
-  iso-standard/1.0.0/model.lml
-  relaton/1.0.0/model.lml
-  glossarist/1.0.0/model.lml
-  pubid/1.0.0/model.lml
-  units/1.0.0/model.lml
-  unitsml/1.0.0/model.lml
-  edoxen/1.0.0/model.lml
-  cham/1.0.0/model.lml
+  iso-standard/1.0.0/model.selm
+  relaton/1.0.0/model.selm
+  glossarist/1.0.0/model.selm
+  pubid/1.0.0/model.selm
+  units/1.0.0/model.selm
+  unitsml/1.0.0/model.selm
+  edoxen/1.0.0/model.selm
+  cham/1.0.0/model.selm
 ```
 
 `registry/index.yaml` is the registry index: for each module version it records
@@ -82,7 +82,7 @@ selagraph matrix tests/fixtures/unitsml.sel
 A document may also import a model file by path, without the registry:
 
 ```sel
-use relaton from "../registry/relaton/1.0.0/model.lml"
+use relaton from "../registry/relaton/1.0.0/model.selm"
 ```
 
 ## The models
