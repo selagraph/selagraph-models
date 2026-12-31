@@ -113,7 +113,7 @@ use relaton from "../registry/relaton/1.0.0/model.selm"
 | units / unitsml | `https://www.selagraph.org/ns/unitsml#` | quantities, units, dimensions, prefixes, quantity kinds |
 | edoxen | `https://www.selagraph.org/ns/edoxen#` | meetings, agendas, minutes, motions, voting, decisions |
 | cham | `https://www.selagraph.org/ns/cham#` | Classical Han texts: books, pieces, parts, annotation sections, annotations, references, registries |
-| selm | `https://www.selagraph.org/ns/selm#` | the Selagraph canonical LML profile: `Profile` manifest and the Selagraph extensions (node, slot, region, template, view, rule, assertion, surface, projection, data, security, evaluation, annotation) |
+| selm | `https://www.selagraph.org/ns/selm#` | the Selagraph canonical LML profile: `Profile` manifest, the Selagraph authoring-lens classes (`ProfileBlock`, `Class`, `ContentModel`, `Param`, `Function`, `Config`, `ConfigOption`, `Meta`, `MetaSlot`, `Shorthand`, `SurfaceMember`) and the shared extension classes (node, slot, region, template, view, rule, assertion, surface, projection, data, security, evaluation, annotation) |
 | primmel | `urn:primmel:vocab:` | the Primmel canonical LML profile: `Profile` manifest and the Primmel executable-standard constructs (subject, requirement, limit, conformance-test, verdict, evidence, process, state-machine, form, passport) |
 
 ## Canonical LML profile model libraries
@@ -142,7 +142,7 @@ selm::Profile "selm" {
 
   evaluator = "selagraph"
 
-  constructs = ["document", "node", "slot", "region", "profile", "template", "view", "rule", "assertion", "surface", "projection", "data", "security", "evaluation"]
+  constructs = ["document", "node", "slot", "region", "profile", "template", "view", "rule", "assertion", "surface", "projection", "data", "security", "evaluation", "annotation"]
 }
 ```
 
