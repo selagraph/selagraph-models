@@ -177,7 +177,7 @@ class ProfileManifestTest(unittest.TestCase):
                 "projection",
                 "class",
                 "function",
-                "template",
+                "template_decl",
                 "view",
                 "assertion",
                 "surface",
