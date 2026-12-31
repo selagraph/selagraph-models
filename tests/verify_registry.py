@@ -16,8 +16,8 @@ Checks that:
    a model through the registry (`use <module>@<version>`), and the module
    version is indexed; every canonical LML document (`.lml`) under
    `tests/fixtures/` is a fixed point of the canonical form, requires the
-   profile it declares and uses only classes its required profile models
-   declare;
+   profile it declares and uses only classes and attributes its required
+   profile models declare;
 4. when a `selagraph` engine binary is available (`--cli <path>`,
    `SELAGRAPH_BIN`, or `selagraph` on PATH): `selagraph check` accepts each
    fixture with `SELAGRAPH_REGISTRY` pointing at `registry/`, `selagraph lock`
@@ -262,6 +262,13 @@ def verify_canonical_documents(entries: dict[str, dict], problems: list[str]) ->
                 problems.append(
                     f"{relative}: instance {instance.name!r} type {instance.type!r} names no class of profile {prefix}"
                 )
+                continue
+            declared = model.classes[class_name]["attributes"]
+            for attribute in instance.attributes:
+                if attribute.name and attribute.name not in declared:
+                    problems.append(
+                        f"{relative}: instance {instance.name!r} sets {attribute.name!r}, which is not an attribute of {prefix}::{class_name}"
+                    )
     return len(documents)
 
 
