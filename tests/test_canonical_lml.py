@@ -149,7 +149,8 @@ class ProfileManifestTest(unittest.TestCase):
     def test_profile_models_declare_the_shared_interchange_contract(self):
         """The authoritative profile models declare exactly the classes and
         fields the shared interchange fixtures use (selagraph/testsuite
-        fixtures/interchange/canonical/*.lml)."""
+        fixtures/interchange/canonical/*.lml), extended with the Selagraph
+        authoring-lens classes and fields the engine emits."""
         primmel = {
             "Profile": {"name", "version", "namespace", "uri", "evaluator", "constructs"},
             "Subject": {"name", "kind"},
@@ -163,17 +164,58 @@ class ProfileManifestTest(unittest.TestCase):
             "Form": {"id", "title"},
             "Passport": {"id", "subject"},
         }
+        documentation = {
+            "description",
+            "since",
+            "deprecated_version",
+            "deprecated_replacement",
+        }
         selm = {
             "Profile": {"name", "version", "namespace", "uri", "evaluator", "constructs"},
+            "ProfileBlock": {
+                "name",
+                "projection",
+                "class",
+                "function",
+                "template",
+                "view",
+                "assertion",
+                "surface",
+                "config",
+                "meta",
+                "shorthand",
+            }
+            | documentation,
+            "Class": {
+                "name",
+                "parent",
+                "role",
+                "content",
+                "kind",
+                "nature",
+                "layer",
+                "attributes",
+            }
+            | documentation,
+            "ContentModel": {"requires", "allows", "title"},
+            "Param": {"name", "type_name", "default"},
+            "Function": {"name", "body", "returns", "param"} | documentation,
+            "Config": {"option"} | documentation,
+            "ConfigOption": {"key", "value", "default"},
+            "Meta": {"slot"} | documentation,
+            "MetaSlot": {"name", "type_name"},
+            "Shorthand": {"name", "value"} | documentation,
+            "SurfaceMember": {"name", "value"},
             "Node": {"type", "id", "title", "locale", "role", "slots", "parent"},
             "Slot": {"name", "value"},
-            "Region": {"name", "title", "locale"},
-            "Template": {"name", "target", "slots"},
-            "View": {"name", "show"},
+            "Region": {"name", "title", "locale", "titles"} | documentation,
+            "Template": {"name", "target", "slots", "body", "returns", "param"}
+            | documentation,
+            "View": {"name", "show"} | documentation,
             "Rule": {"name", "expression"},
-            "Assertion": {"expression", "message"},
-            "Surface": {"name", "parse", "render"},
-            "Projection": {"name", "target"},
+            "Assertion": {"expression", "message"} | documentation,
+            "Surface": {"name", "parse", "render", "member"} | documentation,
+            "Projection": {"name", "target"} | documentation,
             "Data": {"name", "format", "schema", "source"},
             "Security": {"classification", "algorithm"},
             "Evaluation": {"mode", "budget"},
@@ -205,7 +247,8 @@ class ProfileManifestTest(unittest.TestCase):
             },
         )
         self.assertEqual(
-            set(self.models["selm"].enums["Role"]), {"section", "block", "inline"}
+            set(self.models["selm"].enums["Role"]),
+            {"section", "block", "inline", "list", "table", "row", "cell"},
         )
         self.assertEqual(
             set(self.models["selm"].enums["ConstructKind"]),
@@ -227,6 +270,86 @@ class ProfileManifestTest(unittest.TestCase):
                 "annotation",
             },
         )
+
+    def test_selm_profile_model_declares_the_authoring_lens_classes(self):
+        """Every class and required field the engine's `.selm` authoring lens
+        emits is declared by the authoritative selm profile model."""
+        model = self.models["selm"]
+        lens_classes = {
+            "ProfileBlock",
+            "Class",
+            "ContentModel",
+            "Param",
+            "Function",
+            "Config",
+            "ConfigOption",
+            "Meta",
+            "MetaSlot",
+            "Shorthand",
+            "SurfaceMember",
+            "Template",
+            "View",
+            "Assertion",
+            "Surface",
+            "Projection",
+            "Region",
+        }
+        self.assertTrue(lens_classes <= set(model.classes))
+        required = {
+            "Profile": {"name", "version", "namespace", "uri", "evaluator"},
+            "ProfileBlock": {"name"},
+            "Class": {"name"},
+            "Param": {"name"},
+            "Function": {"name", "body"},
+            "Node": {"type"},
+            "Slot": {"name"},
+            "Region": {"name"},
+            "Template": {"name"},
+            "View": {"name"},
+            "Rule": {"name", "expression"},
+            "Assertion": {"expression"},
+            "Surface": {"name"},
+            "SurfaceMember": {"name"},
+            "Projection": {"name", "target"},
+            "Data": {"name"},
+            "ConfigOption": {"key"},
+            "MetaSlot": {"name"},
+            "Shorthand": {"name"},
+        }
+        for class_name, fields in required.items():
+            declared = model.classes[class_name]["attributes"]
+            actual = {name for name, attr in declared.items() if attr.cardinality == "1"}
+            self.assertEqual(
+                actual,
+                fields,
+                f"selm::{class_name} required fields match the model",
+            )
+        documented = {
+            "ProfileBlock",
+            "Class",
+            "Function",
+            "Template",
+            "View",
+            "Assertion",
+            "Surface",
+            "Projection",
+            "Region",
+            "Config",
+            "Meta",
+            "Shorthand",
+        }
+        for class_name in documented:
+            for field_name in (
+                "description",
+                "since",
+                "deprecated_version",
+                "deprecated_replacement",
+            ):
+                self.assertIn(
+                    field_name,
+                    model.classes[class_name]["attributes"],
+                    f"selm::{class_name} carries the documentation field {field_name}",
+                )
 
     def test_valid_manifests_field_point_and_match_models(self):
         for name, reserved in c.RESERVED_PROFILES.items():
@@ -253,6 +376,11 @@ class ProfileManifestTest(unittest.TestCase):
                 [],
             )
             self.assertTrue(set(info.constructs) <= set(self.models[name].enums["ConstructKind"]))
+            self.assertEqual(
+                set(info.constructs),
+                set(self.models[name].enums["ConstructKind"]),
+                f"{name} manifest constructs cover every ConstructKind value",
+            )
 
     def test_missing_field_is_malformed(self):
         text = """lml "1.0"

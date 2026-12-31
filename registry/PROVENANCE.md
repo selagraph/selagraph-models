@@ -12,8 +12,13 @@ profile model carries the same facts in its `license`, `provenance` and
 - **Namespace**: `selm` -> `https://www.selagraph.org/ns/selm#`.
 - **Evaluator**: `selagraph`.
 - **Constructs**: document, node, slot, region, profile, template, view, rule,
-  assertion, surface, projection, data, security, evaluation (plus
-  annotation in the model's `ConstructKind` enum).
+  assertion, surface, projection, data, security, evaluation, annotation.
+- **Classes**: the `Profile` manifest, the Selagraph authoring-lens classes
+  (`ProfileBlock`, `Class`, `ContentModel`, `Param`, `Function`, `Config`,
+  `ConfigOption`, `Meta`, `MetaSlot`, `Shorthand`, `SurfaceMember`) and the
+  shared extension classes (`Node`, `Slot`, `Region`, `Template`, `View`,
+  `Rule`, `Assertion`, `Surface`, `Projection`, `Data`, `Security`,
+  `Evaluation`, `Annotation`).
 - **Provenance**: original model of the Selagraph project, written for the
   canonical LML interchange contract (selagraph/selagraph#38,
   selagraph/selagraph-models#5); it uses standard LML constructs only and
