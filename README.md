@@ -7,6 +7,12 @@ files with namespace IRIs (`https://www.selagraph.org/ns/<family>#`), classes,
 attributes, enums, key-value mappings, regions (localized delegated titles),
 document-profile class title bindings and projection profiles.
 
+It also publishes the canonical LML profile model libraries of the canonical
+LML interchange contract (selagraph/selagraph#38): `selm` (the Selagraph
+profile, namespace `https://www.selagraph.org/ns/selm#`) and `primmel` (the
+Primmel profile, namespace `urn:primmel:vocab:`), each with its canonical LML
+`Profile` manifest.
+
 The specifications are in [selagraph/docs](https://github.com/selagraph/docs);
 the model library catalogue is Selagraph R5. The models are imported with
 `use <module>` (Extension 1).
@@ -24,6 +30,7 @@ In this repository `<registry>` is [`registry/`](registry/):
 ```
 registry/
   index.yaml
+  PROVENANCE.md
   iso-standard/1.0.0/model.selm
   relaton/1.0.0/model.selm
   glossarist/1.0.0/model.selm
@@ -32,12 +39,22 @@ registry/
   unitsml/1.0.0/model.selm
   edoxen/1.0.0/model.selm
   cham/1.0.0/model.selm
+  selm/1.0/model.selm
+  selm/1.0/manifest.lml
+  primmel/1.0/model.selm
+  primmel/1.0/manifest.lml
 ```
 
 `registry/index.yaml` is the registry index: for each module version it records
 the module, the version, the SHA3-256 checksum of the model file (`sha3-256:`
 and lowercase hex, the checksum the engine's lockfile uses), the path, the
 namespace IRI and a description.
+
+A profile model entry also records `license` and `provenance` and a `profile`
+block: the profile `name`, `version`, `namespace` prefix, `uri`, `evaluator`,
+the canonical LML `manifest` path, its SHA3-256 `checksum` and the
+`constructs` the manifest declares. `registry/PROVENANCE.md` records the
+licence and provenance of the profile packages.
 
 The `units` and `unitsml` entries carry the same model bytes. `units` is the
 module name the specifications and the sample corpus use (`use units`,
@@ -96,6 +113,49 @@ use relaton from "../registry/relaton/1.0.0/model.selm"
 | units / unitsml | `https://www.selagraph.org/ns/unitsml#` | quantities, units, dimensions, prefixes, quantity kinds |
 | edoxen | `https://www.selagraph.org/ns/edoxen#` | meetings, agendas, minutes, motions, voting, decisions |
 | cham | `https://www.selagraph.org/ns/cham#` | Classical Han texts: books, pieces, parts, annotation sections, annotations, references, registries |
+| selm | `https://www.selagraph.org/ns/selm#` | the Selagraph canonical LML profile: `Profile` manifest and the Selagraph extensions (node, slot, region, template, view, rule, assertion, surface, projection, data, security, evaluation, annotation) |
+| primmel | `urn:primmel:vocab:` | the Primmel canonical LML profile: `Profile` manifest and the Primmel executable-standard constructs (subject, requirement, limit, conformance-test, verdict, evidence, process, state-machine, form, passport) |
+
+## Canonical LML profile model libraries
+
+Canonical LML (RS 3001 / RS 3010) is the interchange interface between
+Selagraph and Primmel. Language-specific constructs are versioned canonical LML
+profile models in reserved namespaces — `selm` -> `https://www.selagraph.org/ns/selm#`
+and `primmel` -> `urn:primmel:vocab:` — built from standard LML constructs
+only; LML core has no language keywords. A profile manifest is a canonical LML
+instance of `<prefix>::Profile` with `name`, `version`, `namespace`, `uri`,
+`evaluator` and `constructs`:
+
+```lml
+lml "1.0"
+
+require "selm/1.0"
+
+selm::Profile "selm" {
+  name = "selm"
+
+  version = "1.0"
+
+  namespace = "selm"
+
+  uri = "https://www.selagraph.org/ns/selm#"
+
+  evaluator = "selagraph"
+
+  constructs = ["document", "node", "slot", "region", "profile", "template", "view", "rule", "assertion", "surface", "projection", "data", "security", "evaluation"]
+}
+```
+
+A document declares the profile namespace and requires the profile as
+`require "<profile>/<version>"`. `selm` 1.0 and `primmel` 1.0 are the profile
+contract version (`1.0`); they are not release version numbers — release
+version numbers and the upstream publication of the Primmel package are the
+owner's decision. Both packages are immutable per version: their model bytes,
+manifest bytes and checksums are pinned in `registry/index.yaml`. The profile
+models are mirrored in the conformance suite
+([selagraph/testsuite](https://github.com/selagraph/testsuite)) under
+`models/selm/1.0/` and `models/primmel/1.0/`, so both suites pin the same
+canonical form.
 
 Every model declares a document profile with projection declarations, so the
 projection matrix of a document that imports it (`selagraph matrix`) is
@@ -113,22 +173,62 @@ explicitly.
 
 `tests/fixtures/*.sel` are documents that import each model through the
 registry with `use <module>@<version>` and fill or validate a sample of the
-domain. `tests/verify_registry.py` verifies:
+domain; `tests/fixtures/selm.sel` and `tests/fixtures/primmel.sel` are the
+examples for the two profile models. `tests/fixtures/*.lml` are canonical LML
+profile documents (the `selm`, `primmel` and mixed-profile examples).
+`tests/verify_registry.py` verifies:
 
 * every index entry matches the SHA3-256 checksum of its model file, and
   every model file is indexed;
-* every fixture imports an indexed module version;
+* every profile entry carries `license`, `provenance` and a `profile` block,
+  its model and manifest are canonical LML fixed points, the manifest checksum
+  matches, the manifest is a `<prefix>::Profile` instance whose name, version,
+  namespace, uri, evaluator and constructs agree with the reserved namespace
+  table and the model's `ConstructKind` enum, and every `manifest.lml` under
+  `registry/` is indexed;
+* every fixture imports an indexed module version; every canonical LML
+  document under `tests/fixtures/` is a canonical fixed point, declares the
+  namespace and requires the profile it uses, and uses only classes its
+  profile models declare;
 * with a `selagraph` engine binary: `selagraph check` accepts each fixture
   with `SELAGRAPH_REGISTRY` set; `selagraph matrix` reports the model's
-  projection declarations; `selagraph lock` records the resolved version,
-  location and checksum; the lockfile alone resolves the model without the
-  registry; and a tampered model is reported as `SG-Model-002` and is not
-  loaded.
+  projection declarations (a profile model declares no projections of its
+  own, so its matrix may be empty); `selagraph lock` records the resolved
+  version, location and checksum; the lockfile alone resolves the model
+  without the registry; and a tampered model is reported as `SG-Model-002`
+  and is not loaded.
 
 ```sh
 pip install pyyaml
 python3 tests/verify_registry.py --cli /path/to/selagraph
+python3 -m unittest discover -s tests -p "test_*.py"
 ```
+
+`tests/canonical_lml.py` implements the canonical LML parser, renderer and
+profile manifest checks (the same implementation as the testsuite gate) and
+`tests/test_canonical_lml.py` exercises the canonical form, the profile
+manifest diagnostics (`SG-Profile-001` malformed manifest, `SG-Profile-002`
+version mismatch), the profile model packages and the registry integrity
+(including tamper detection). Continuous integration runs both.
+
+## Adding a model or profile model package
+
+1. Add a new version directory `<module>/<version>/model.selm`; never edit a
+   published version in place — a published model version is immutable.
+2. A profile model package uses standard LML constructs only, in a reserved
+   namespace (`selm` -> `https://www.selagraph.org/ns/selm#`, `primmel` ->
+   `urn:primmel:vocab:`), declaring the `Profile` class with `name`, `version`,
+   `namespace`, `uri`, `evaluator` and `constructs` attributes and a
+   `ConstructKind` enum, and publishes `<module>/<version>/manifest.lml`, a
+   canonical LML instance of `<prefix>::Profile`.
+3. Add the entry to `registry/index.yaml` with `license`, `provenance` and the
+   `profile` block (`manifest` path, checksum, constructs); compute the
+   SHA3-256 checksums from the final file bytes.
+4. Add an example document under `tests/fixtures/` and run
+   `python3 tests/verify_registry.py` and the unit tests.
+5. Profile contract versions (`1.0`) and namespace reservations are fixed by
+   the canonical LML profile interchange contract; release version numbers,
+   edition changes and upstream Primmel publication are the owner's decision.
 
 The conformance suite ([selagraph/testsuite](https://github.com/selagraph/testsuite))
 mirrors this registry under `models/` and carries conformance cases that
