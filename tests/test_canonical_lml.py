@@ -146,6 +146,88 @@ class ProfileManifestTest(unittest.TestCase):
                 self.assertEqual(profile_attrs[field].cardinality, "1")
             self.assertEqual(profile_attrs["constructs"].cardinality, "0..n")
 
+    def test_profile_models_declare_the_shared_interchange_contract(self):
+        """The authoritative profile models declare exactly the classes and
+        fields the shared interchange fixtures use (selagraph/testsuite
+        fixtures/interchange/canonical/*.lml)."""
+        primmel = {
+            "Profile": {"name", "version", "namespace", "uri", "evaluator", "constructs"},
+            "Subject": {"name", "kind"},
+            "Requirement": {"id", "statement", "obligation"},
+            "Limit": {"id", "expression"},
+            "ConformanceTest": {"id", "requirement", "method"},
+            "Verdict": {"id", "test", "result"},
+            "Evidence": {"id", "verdict", "artifact"},
+            "Process": {"id", "state"},
+            "StateMachine": {"id", "statement"},
+            "Form": {"id", "title"},
+            "Passport": {"id", "subject"},
+        }
+        selm = {
+            "Profile": {"name", "version", "namespace", "uri", "evaluator", "constructs"},
+            "Node": {"type", "id", "title", "locale", "role", "slots", "parent"},
+            "Slot": {"name", "value"},
+            "Region": {"name", "title", "locale"},
+            "Template": {"name", "target", "slots"},
+            "View": {"name", "show"},
+            "Rule": {"name", "expression"},
+            "Assertion": {"expression", "message"},
+            "Surface": {"name", "parse", "render"},
+            "Projection": {"name", "target"},
+            "Data": {"name", "format", "schema", "source"},
+            "Security": {"classification", "algorithm"},
+            "Evaluation": {"mode", "budget"},
+            "Annotation": {"target", "kind", "text"},
+        }
+        self.assertEqual(set(self.models["primmel"].classes), set(primmel))
+        self.assertEqual(set(self.models["selm"].classes), set(selm))
+        for name, contract in (("primmel", primmel), ("selm", selm)):
+            for class_name, fields in contract.items():
+                declared = self.models[name].classes[class_name]["attributes"]
+                self.assertEqual(
+                    set(declared),
+                    fields,
+                    f"{name}::{class_name} attributes match the shared fixture fields",
+                )
+        self.assertEqual(
+            set(self.models["primmel"].enums["ConstructKind"]),
+            {
+                "subject",
+                "requirement",
+                "limit",
+                "conformance-test",
+                "verdict",
+                "evidence",
+                "process",
+                "state-machine",
+                "form",
+                "passport",
+            },
+        )
+        self.assertEqual(
+            set(self.models["selm"].enums["Role"]), {"section", "block", "inline"}
+        )
+        self.assertEqual(
+            set(self.models["selm"].enums["ConstructKind"]),
+            {
+                "document",
+                "node",
+                "slot",
+                "region",
+                "profile",
+                "template",
+                "view",
+                "rule",
+                "assertion",
+                "surface",
+                "projection",
+                "data",
+                "security",
+                "evaluation",
+                "annotation",
+            },
+        )
+
     def test_valid_manifests_field_point_and_match_models(self):
         for name, reserved in c.RESERVED_PROFILES.items():
             text = self.manifests[name]

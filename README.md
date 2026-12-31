@@ -151,11 +151,13 @@ A document declares the profile namespace and requires the profile as
 contract version (`1.0`); they are not release version numbers — release
 version numbers and the upstream publication of the Primmel package are the
 owner's decision. Both packages are immutable per version: their model bytes,
-manifest bytes and checksums are pinned in `registry/index.yaml`. The profile
-models are mirrored in the conformance suite
-([selagraph/testsuite](https://github.com/selagraph/testsuite)) under
-`models/selm/1.0/` and `models/primmel/1.0/`, so both suites pin the same
-canonical form.
+manifest bytes and checksums are pinned in `registry/index.yaml`. The registry
+model files are the authoritative canonical LML profile model definitions:
+the conformance suite mirrors the same model bytes under `models/selm/1.0/`
+and `models/primmel/1.0/`, and the Selagraph engine embeds the same models for
+its built-in `use selm` and `use primmel` modules, so the shared interchange
+fixtures (`fixtures/interchange/` in selagraph/testsuite) load against the
+same classes, fields and enums everywhere.
 
 Every model declares a document profile with projection declarations, so the
 projection matrix of a document that imports it (`selagraph matrix`) is
@@ -175,7 +177,8 @@ explicitly.
 registry with `use <module>@<version>` and fill or validate a sample of the
 domain; `tests/fixtures/selm.sel` and `tests/fixtures/primmel.sel` are the
 examples for the two profile models. `tests/fixtures/*.lml` are canonical LML
-profile documents (the `selm`, `primmel` and mixed-profile examples).
+profile documents (the `selm`, `primmel`, `selm-extensions` and mixed-profile
+examples), mirroring the shared interchange fixtures of the conformance suite.
 `tests/verify_registry.py` verifies:
 
 * every index entry matches the SHA3-256 checksum of its model file, and
@@ -188,8 +191,8 @@ profile documents (the `selm`, `primmel` and mixed-profile examples).
   `registry/` is indexed;
 * every fixture imports an indexed module version; every canonical LML
   document under `tests/fixtures/` is a canonical fixed point, declares the
-  namespace and requires the profile it uses, and uses only classes its
-  profile models declare;
+  namespace and requires the profile it uses, and uses only classes and
+  attributes its profile models declare;
 * with a `selagraph` engine binary: `selagraph check` accepts each fixture
   with `SELAGRAPH_REGISTRY` set; `selagraph matrix` reports the model's
   projection declarations (a profile model declares no projections of its
