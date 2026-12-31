@@ -1,0 +1,25 @@
+use primmel@1.0
+
+{
+type: primmel.profile
+name: primmel
+version: "1.0"
+namespace: primmel
+uri: "urn:primmel:vocab:"
+evaluator: primmel
+constructs: [subject, requirement, limit, conformance-test, verdict, evidence, process, state-machine, form, passport]
+}
+
+{
+type: primmel.requirement
+id: REQ-001
+statement: The mass fraction of moisture shall not exceed 15 %.
+obligation: shall
+}
+
+{
+type: primmel.conformance-test
+id: TEST-001
+requirement: REQ-001
+method: test
+}

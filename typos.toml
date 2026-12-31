@@ -1,0 +1,11 @@
+# Configuration for typos spell checker — https://github.com/crate-ci/typos
+[default.extend-words]
+primmel = "primmel"
+Primmel = "Primmel"
+selm = "selm"
+Selm = "Selm"
+selagraph = "selagraph"
+Selagraph = "Selagraph"
+LutaML = "LutaML"
+lutaml = "lutaml"
+unitsml = "unitsml"

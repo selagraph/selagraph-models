@@ -1,0 +1,24 @@
+use selm@1.0
+
+{
+type: selm.profile
+name: selm
+version: "1.0"
+namespace: selm
+uri: "https://www.selagraph.org/ns/selm#"
+evaluator: selagraph
+constructs: [document, node, slot, region, profile, template, view, rule, assertion, surface, projection, data, security, evaluation]
+}
+
+{
+type: selm.region
+name: iso-standard.foreword
+title: Foreword
+locale: en
+}
+
+{
+type: selm.rule
+name: moisture
+expression: "sample.moisture <= 15 %"
+}

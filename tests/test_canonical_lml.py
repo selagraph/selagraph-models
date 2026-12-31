@@ -1,0 +1,258 @@
+#!/usr/bin/env python3
+"""Unit tests for the canonical LML renderer and the profile model library.
+
+Run with `python3 -m unittest discover -s tests -p "test_*.py"` from the
+repository root (or `python3 tests/test_canonical_lml.py`).
+"""
+
+from __future__ import annotations
+
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import canonical_lml as c  # noqa: E402
+import verify_registry  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
+REGISTRY = ROOT / "registry"
+
+
+class CanonicalFormTest(unittest.TestCase):
+    def test_member_groups_are_ordered_and_layout_is_canonical(self):
+        source = (
+            'lml "1.0"\n\n'
+            "package Ceramics {\n"
+            "  enum FiringProfile {\n"
+            '    value "low"\n'
+            "    value medium\n"
+            "  }\n"
+            "  class CeramicTile {\n"
+            "    attribute dimensions, Float { cardinality 2 }\n"
+            "    attribute firing_profile, FiringProfile\n"
+            "  }\n"
+            "}\n"
+        )
+        expected = (
+            'lml "1.0"\n\n'
+            "package Ceramics {\n"
+            "  class CeramicTile {\n"
+            "    attribute dimensions {\n"
+            "      type Float\n"
+            "      cardinality 2\n"
+            "    }\n\n"
+            "    attribute firing_profile, FiringProfile\n"
+            "  }\n\n"
+            "  enum FiringProfile {\n"
+            "    value low\n\n"
+            "    value medium\n"
+            "  }\n"
+            "}\n"
+        )
+        self.assertEqual(c.canonicalize(source), expected)
+        self.assertEqual(c.canonicalize(expected), expected)
+        self.assertTrue(c.is_canonical(expected))
+
+    def test_instances_references_and_null(self):
+        source = (
+            'lml "1.0"\n\n'
+            "instances Glazes {\n"
+            '  GlazeFormula "blue_matte" {\n'
+            '    components = ["silica", "cobalt"]\n'
+            "    retired = null\n"
+            "  }\n"
+            '  CeramicTile "tile_002" {\n'
+            "    glaze = ref:(Glazes.blue_matte)\n"
+            "  }\n"
+            "}\n"
+        )
+        once = c.canonicalize(source)
+        self.assertIn('GlazeFormula "blue_matte" {', once)
+        self.assertIn('components = ["silica", "cobalt"]\n\n    retired = null', once)
+        self.assertIn("glaze = ref:(Glazes.blue_matte)", once)
+        self.assertEqual(c.canonicalize(once), once)
+
+    def test_requires_and_namespace_order(self):
+        source = (
+            'lml "1.0"\n\n'
+            'require "selm/1.0"\n\n'
+            "namespace selm {\n"
+            "  prefix selm\n"
+            '  uri "https://www.selagraph.org/ns/selm#"\n'
+            "}\n"
+        )
+        expected = (
+            'lml "1.0"\n\n'
+            'require "selm/1.0"\n\n'
+            "namespace selm {\n"
+            '  uri "https://www.selagraph.org/ns/selm#"\n'
+            "  prefix selm\n"
+            "}\n"
+        )
+        self.assertEqual(c.canonicalize(source), expected)
+
+    def test_attribute_forms(self):
+        source = (
+            'lml "1.0"\n\n'
+            "models Glaze {\n"
+            "  class Glaze {\n"
+            '    attribute color, String { default = "Clear" }\n'
+            '    attribute level, String { values { "low", "medium" } }\n'
+            "    attribute code, String {\n"
+            "      cardinality 0..1\n"
+            "      pattern /[A-Z]+/\n"
+            "    }\n"
+            "  }\n"
+            "}\n"
+        )
+        canonical = c.canonicalize(source)
+        self.assertIn(
+            'attribute color {\n      type String\n      default = "Clear"\n    }',
+            canonical,
+        )
+        self.assertIn("values { low, medium }", canonical)
+        self.assertIn("attribute code {\n      type String\n      pattern /[A-Z]+/\n    }", canonical)
+        self.assertNotIn("cardinality 0..1", canonical)
+
+
+class ProfileManifestTest(unittest.TestCase):
+    def setUp(self):
+        self.models = {
+            name: c.inspect_model((REGISTRY / name / "1.0" / "model.selm").read_text())
+            for name in ("selm", "primmel")
+        }
+        self.manifests = {
+            name: (REGISTRY / name / "1.0" / "manifest.lml").read_text()
+            for name in ("selm", "primmel")
+        }
+
+    def test_profile_models_are_plain_canonical_lml(self):
+        for name, reserved in c.RESERVED_PROFILES.items():
+            text = (REGISTRY / name / "1.0" / "model.selm").read_text()
+            self.assertTrue(c.is_canonical(text), name)
+            model = self.models[name]
+            self.assertEqual(model.namespace, reserved["namespace"])
+            self.assertEqual(model.uri, reserved["uri"])
+            self.assertEqual(model.version, reserved["version"])
+            self.assertIn("Profile", model.classes)
+            self.assertIn("ConstructKind", model.enums)
+            profile_attrs = model.classes["Profile"]["attributes"]
+            for field in c.PROFILE_REQUIRED_FIELDS:
+                self.assertIn(field, profile_attrs)
+            for field in ("name", "version", "namespace", "uri", "evaluator"):
+                self.assertEqual(profile_attrs[field].cardinality, "1")
+            self.assertEqual(profile_attrs["constructs"].cardinality, "0..n")
+
+    def test_valid_manifests_field_point_and_match_models(self):
+        for name, reserved in c.RESERVED_PROFILES.items():
+            text = self.manifests[name]
+            self.assertTrue(c.is_canonical(text), name)
+            info = c.parse_profile_manifest(text)
+            self.assertEqual(info.name, reserved["name"])
+            self.assertEqual(info.version, reserved["version"])
+            self.assertEqual(info.namespace, reserved["namespace"])
+            self.assertEqual(info.uri, reserved["uri"])
+            self.assertEqual(info.evaluator, reserved["evaluator"])
+            self.assertEqual(info.type, f"{name}::Profile")
+            self.assertEqual(info.requires, [f"{name}/{reserved['version']}"])
+            self.assertEqual(
+                c.diagnose_manifest(
+                    text, self.models[name], required=f"{name}/{reserved['version']}"
+                ),
+                [],
+            )
+            self.assertEqual(
+                c.reserved_profile_errors(
+                    info, self.models[name], expected_version=reserved["version"]
+                ),
+                [],
+            )
+            self.assertTrue(set(info.constructs) <= set(self.models[name].enums["ConstructKind"]))
+
+    def test_missing_field_is_malformed(self):
+        text = """lml "1.0"
+
+require "selm/1.0"
+
+selm::Profile "selm" {
+  name = "selm"
+
+  namespace = "selm"
+
+  uri = "https://www.selagraph.org/ns/selm#"
+
+  evaluator = "selagraph"
+
+  constructs = ["document"]
+}
+"""
+        codes = [code for code, _ in c.diagnose_manifest(text, self.models["selm"], "selm/1.0")]
+        self.assertIn("SG-Profile-001", codes)
+        self.assertNotIn("SG-Profile-002", codes)
+
+    def test_unknown_construct_is_malformed(self):
+        text = self.manifests["selm"].replace('"document"', '"bogus"')
+        codes = [code for code, _ in c.diagnose_manifest(text, self.models["selm"], "selm/1.0")]
+        self.assertEqual(codes, ["SG-Profile-001"])
+
+    def test_wrong_uri_is_malformed(self):
+        text = self.manifests["selm"].replace(
+            "https://www.selagraph.org/ns/selm#", "https://example.org/ns/selm#"
+        )
+        codes = [code for code, _ in c.diagnose_manifest(text, self.models["selm"], "selm/1.0")]
+        self.assertEqual(codes, ["SG-Profile-001"])
+
+    def test_version_mismatch_is_diagnosed(self):
+        text = self.manifests["selm"].replace('"1.0"', '"2.0"')
+        codes = [code for code, _ in c.diagnose_manifest(text, self.models["selm"], "selm/1.0")]
+        self.assertEqual(codes, ["SG-Profile-002"])
+
+
+class RegistryTest(unittest.TestCase):
+    def test_registry_index_and_profile_packages_verify(self):
+        problems: list[str] = []
+        entries = verify_registry.verify_index(problems)
+        self.assertEqual(problems, [])
+        for name in ("selm", "primmel"):
+            self.assertIn(f"{name}@1.0", entries)
+            entry = entries[f"{name}@1.0"]
+            self.assertIn("license", entry)
+            self.assertIn("provenance", entry)
+            self.assertIn("profile", entry)
+            self.assertTrue((ROOT / entry["profile"]["manifest"]).is_file())
+
+    def test_canonical_lml_fixture_documents_verify(self):
+        problems: list[str] = []
+        entries = verify_registry.verify_index(problems)
+        documents = verify_registry.verify_canonical_documents(entries, problems)
+        self.assertEqual(problems, [])
+        self.assertGreaterEqual(documents, 3)
+
+    def test_tampered_profile_model_is_detected(self):
+        with tempfile.TemporaryDirectory(prefix="selagraph-models-test-") as directory:
+            temp = Path(directory)
+            shutil.copytree(REGISTRY, temp / "registry")
+            tampered = temp / "registry" / "selm" / "1.0" / "model.selm"
+            tampered.write_text(tampered.read_text() + "\n// tampered\n")
+            old_root = verify_registry.ROOT
+            old_registry = verify_registry.REGISTRY
+            old_index = verify_registry.INDEX
+            try:
+                verify_registry.ROOT = temp
+                verify_registry.REGISTRY = temp / "registry"
+                verify_registry.INDEX = temp / "registry" / "index.yaml"
+                problems: list[str] = []
+                verify_registry.verify_index(problems)
+            finally:
+                verify_registry.ROOT = old_root
+                verify_registry.REGISTRY = old_registry
+                verify_registry.INDEX = old_index
+        self.assertTrue(any("checksum" in problem for problem in problems), problems)
+        self.assertTrue(any("not canonical LML" in problem for problem in problems), problems)
+
+
+if __name__ == "__main__":
+    unittest.main()
