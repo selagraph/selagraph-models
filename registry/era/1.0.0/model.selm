@@ -1,0 +1,29 @@
+lml "1.0"
+
+namespace era {
+  prefix era
+  uri "https://www.selagraph.org/ns/era#"
+}
+
+models Era {
+  class Era {
+    attribute name, String { cardinality 1 }
+    attribute start, String
+    attribute end, String
+    attribute calendar, String
+    attribute offset, String
+  }
+
+  enum Calendar {
+    value gregorian
+    value iso8601
+    value julian
+    value han
+  }
+}
+
+profile era {
+  projection html { target: "html" }
+  projection json { target: "json" }
+  projection text { target: "text" }
+}

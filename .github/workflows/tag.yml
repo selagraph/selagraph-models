@@ -1,0 +1,31 @@
+# Verify a registry release tag: the tagged snapshot must pass the registry
+# gate and its transparency chain. The tag is created by the owner; this
+# workflow never creates, moves or deletes a tag.
+name: Registry tag
+
+on:
+  push:
+    tags:
+      - "registry-v*"
+
+permissions:
+  contents: read
+
+jobs:
+  verify-tag:
+    name: Verify the tagged registry
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      - name: Verify the tag points at a validated immutable snapshot
+        run: |
+          test "$(git cat-file -t "$GITHUB_REF")" = tag
+          python3 tools/transparency.py verify
+          python3 tests/verify_registry.py
+          python3 -m unittest discover -s tests -p "test_*.py"

@@ -1,5 +1,6 @@
-# The registry gate: every index entry, profile manifest and canonical LML
-# document is verified before release.
+# The registry gate: every index entry, model declaration, root class, alias,
+# R5 catalogue row, transparency record and canonical LML document is verified
+# before release, and a pull request may not change a published version.
 name: CI
 
 on:
@@ -24,9 +25,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install pyyaml
       - run: python3 tests/verify_registry.py
+      - run: python3 tools/transparency.py verify
       - run: python3 -m unittest discover -s tests -p "test_*.py"
+      - name: Check published versions are immutable
+        if: github.event_name == 'pull_request'
+        run: python3 tests/check_immutability.py --base "${{ github.event.pull_request.base.sha }}"

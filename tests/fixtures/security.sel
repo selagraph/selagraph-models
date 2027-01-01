@@ -1,0 +1,21 @@
+use security@1.0.0
+
+{
+type: security.classification
+level: internal
+}
+
+{
+type: security.stored
+algorithm: sha3-256
+address: "b94d27b9934d3e08"
+}
+
+{
+type: security.chain-anchor
+id: anchor-1
+signer: alice
+timestamp: 2026-12-27T10:00:00Z
+payload-hash: "sha3-256:b94d27b9934d3e08"
+signature: "ml-dsa:00"
+}

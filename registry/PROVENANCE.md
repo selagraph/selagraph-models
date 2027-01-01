@@ -1,9 +1,44 @@
-# Profile model libraries — licence and provenance
+# Model registry — licence and provenance
 
-This file records the licence and provenance of the canonical LML profile
-model packages in this registry. Every entry of `registry/index.yaml` for a
-profile model carries the same facts in its `license`, `provenance` and
-`profile` fields; `tests/verify_registry.py` verifies them.
+This file records the licence and provenance of the model packages in this
+registry. Every entry of `registry/index.yaml` for a profile model carries the
+same facts in its `license`, `provenance` and `profile` fields; every standard
+library entry carries `license` and `provenance` too. `tests/verify_registry.py`
+verifies both.
+
+## The standard model library — R5 catalogue models
+
+The domain models of the standard model library are original Selagraph models
+authored for `selagraph/selagraph-models` from the Selagraph R5 catalogue
+(`selagraph/docs`, *Selagraph R5: Model library catalogue*) and the
+specification documents of the series that R5 names for each row. They are
+licensed MIT (Ribose Inc., this repository's `LICENSE`). The R5 catalogue
+lock (`registry/catalogue.yaml`) records, for every row of R5, the model
+names, the registry module(s) that publish it, the specification document,
+the R5 root classes and the root classes the published model declares.
+
+| Module | R5 row(s) | Provenance |
+|---|---|---|
+| `iso-standard`, `relaton`, `glossarist`, `pubid`, `units`, `unitsml`, `edoxen`, `cham` | existing standard library | original models of this repository; MIT |
+| `requirement`, `modspec` (alias of `requirement`) | requirement, modspec | original model from R5 + Extension 9, *Requirements and conformance tests*; MIT |
+| `genericode` | genericode | original model from R5 + Extension 9, *Code lists and symbol sort*; MIT |
+| `math`, `plurimath` (alias of `math`) | math (plurimath), math | original model from R5 + Extension 6, *Formulas*, and Extension 9, *Mathematics*; MIT |
+| `chem` | chem (asciichem, chemicalml, chemomer) | original model from R5 + Extension 9, *Chemistry*; MIT |
+| `date`, `era`, `han` | date, era, han | original models from R5 + Extension 9, *Dates and calendars*, and Extension 6, *Dates, intervals and eras*; MIT |
+| `version` | version (versionian) | original model from R5 + Extension 6, *Versions*, and Extension 9, *Versions*; MIT |
+| `diagram`, `vector`, `raster`, `matrix`, `claricle` | visual models | original models from R5 + Extension 9, *Visual semantics*; MIT |
+| `font`, `gml` | font (fontist, fontisan), gml (ogc-gml) | original models from R5 + Extension 9, *Fonts and geospatial features*, and Extension 3, *Fonts*; MIT |
+| `annotation` | annotation | original base annotation model from R5 + Extension 8, *The base annotation model* (the `cham` model is its CHAM profile); MIT |
+| `security`, `collection`, `language`, `namespace`, `surface` | security (enprot), collection, language, namespace, surface | original models from R5 + Extension 7, *Security*, Extension 11, *Collections*, Extension 6, *Transliteration*, Extension 1, *Namespace alignment*, Extension 2, *Surfaces and data*; MIT |
+
+Family aliases (`modspec` -> `requirement`, `plurimath` -> `math`,
+`unitsml` -> `units`) register the canonical model's bytes unchanged under
+the family name; they are not separate models.
+
+## Profile model libraries — licence and provenance
+
+This section records the licence and provenance of the canonical LML profile
+model packages in this registry.
 
 ## `selm` 1.0 — the Selagraph profile
 

@@ -1,0 +1,58 @@
+lml "1.0"
+
+namespace diagram {
+  prefix diagram
+  uri "https://www.selagraph.org/ns/diagram#"
+}
+
+models Diagram {
+  class Diagram {
+    attribute surface, DiagramSurface { cardinality 1 }
+    attribute kind, DiagramKind
+    attribute title, String
+    attribute nodes, Node
+    attribute edges, Edge
+  }
+
+  class Node {
+    attribute label, String
+    attribute kind, String
+    attribute group, String
+  }
+
+  class Edge {
+    attribute from, String { cardinality 1 }
+    attribute to, String { cardinality 1 }
+    attribute label, String
+    attribute kind, String
+  }
+
+  enum DiagramSurface {
+    value mermaid
+    value plantuml
+    value etassia
+  }
+
+  enum DiagramKind {
+    value sequence
+    value class
+    value state
+    value er
+    value flow
+    value component
+    value activity
+    value gantt
+  }
+}
+
+profile diagram {
+  class Diagram {
+    role: block
+  }
+
+  projection svg { target: "svg" }
+  projection mermaid { target: "mermaid" }
+  projection plantuml { target: "plantuml" }
+  projection json { target: "json" }
+  projection text { target: "text" }
+}

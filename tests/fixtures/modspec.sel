@@ -1,0 +1,7 @@
+use modspec@1.0.0
+
+{
+type: modspec.requirement
+obligation: normative
+statement: The mass fraction of moisture shall not exceed 15 %.
+}

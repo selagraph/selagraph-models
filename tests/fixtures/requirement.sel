@@ -1,0 +1,17 @@
+use requirement@1.0.0
+
+{
+type: requirement.requirement
+id: req-moisture
+obligation: normative
+statement: The mass fraction of moisture shall not exceed 15 %.
+verification { method: test, criteria: "ISO 712" }
+}
+
+{
+type: requirement.conformance-test
+id: test-moisture
+verifies: req-moisture
+method: test
+statement: Determine the mass fraction of moisture in accordance with ISO 712.
+}

@@ -1,0 +1,14 @@
+use version@1.0.0
+
+{
+type: version.version
+scheme: semver
+value: "1.2.3"
+}
+
+{
+type: version.scheme
+id: release
+pattern: "major.minor.patch"
+order: "minor major patch"
+}

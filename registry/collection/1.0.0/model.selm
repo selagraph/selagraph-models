@@ -1,0 +1,55 @@
+lml "1.0"
+
+namespace collection {
+  prefix collection
+  uri "https://www.selagraph.org/ns/collection#"
+}
+
+models Collection {
+  class Collection {
+    attribute title, String
+    attribute "copyright-year", String
+    attribute publisher, String
+    attribute language, String
+    attribute members, Member
+    attribute manifest, String
+
+    mapping key_value {
+      map collectionId to: id
+      map collectionTitle to: title
+    }
+  }
+
+  class Member {
+    attribute file, String { cardinality 1 }
+    attribute title, String
+    attribute role, MemberRole
+    attribute level, String
+    attribute document, String
+  }
+
+  class Reference {
+    attribute target, String { cardinality 1 }
+    attribute document, String
+    attribute anchor, String
+    attribute style, String
+  }
+
+  enum MemberRole {
+    value main
+    value annex
+    value backmatter
+    value preface
+  }
+}
+
+profile collection {
+  class Collection {
+    role: block
+  }
+
+  projection html { target: "html" }
+  projection pdf { target: "pdf" }
+  projection json { target: "json" }
+  projection xml { target: "xml" }
+}

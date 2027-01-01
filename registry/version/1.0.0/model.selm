@@ -1,0 +1,39 @@
+lml "1.0"
+
+namespace version {
+  prefix version
+  uri "https://www.selagraph.org/ns/version#"
+}
+
+models Version {
+  class Version {
+    attribute scheme, String { cardinality 1 }
+    attribute value, String { cardinality 1 }
+    attribute components, String
+    attribute prerelease, String
+    attribute build, String
+
+    mapping key_value {
+      map versionScheme to: scheme
+      map versionValue to: value
+    }
+  }
+
+  class VersionScheme {
+    attribute pattern, String
+    attribute order, String
+    attribute labels, String
+  }
+
+  class Scheme {
+    attribute pattern, String { cardinality 1 }
+    attribute order, String
+    attribute labels, String
+  }
+}
+
+profile version {
+  projection text { target: "text" }
+  projection html { target: "html" }
+  projection json { target: "json" }
+}

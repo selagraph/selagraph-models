@@ -1,0 +1,9 @@
+use era@1.0.0
+
+{
+type: era.era
+id: heisei
+name: Heisei
+start: 1989-01-08
+end: 2019-04-30
+}

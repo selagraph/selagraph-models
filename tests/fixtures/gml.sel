@@ -1,0 +1,11 @@
+use gml@1.0.0
+
+{
+type: gml.feature
+id: lake-biwa
+geometry: "POLYGON((...))"
+properties {
+  name: Lake Biwa
+  type: lake
+}
+}

@@ -1,0 +1,20 @@
+use language@1.0.0
+
+{
+type: language.language-code
+code: ja
+name: Japanese
+}
+
+{
+type: language.script-code
+code: Jpan
+name: Japanese script
+}
+
+{
+type: language.conversion-system
+scheme: "US:ja-Jpan:ja-Latn:2010"
+"source-script": Jpan
+"target-script": Latn
+}

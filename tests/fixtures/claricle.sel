@@ -1,0 +1,8 @@
+use claricle@1.0.0
+
+{
+type: claricle.visual
+kind: chart
+value: "A visual value"
+lens { name: default, target: svg, projection: svg }
+}

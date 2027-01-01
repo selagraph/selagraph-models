@@ -1,0 +1,10 @@
+use font@1.0.0
+
+{
+type: font.font
+family: "Source Serif"
+style: normal
+weight: 400
+size: 10pt
+role: body
+}

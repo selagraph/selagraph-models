@@ -1,0 +1,14 @@
+use diagram@1.0.0
+
+{
+type: diagram.diagram
+surface: mermaid
+kind: sequence
+title: Declare and resolve
+
+sequenceDiagram
+  participant A as Author
+  participant M as Model
+  A->>M: declare
+  M-->>A: resolve
+}

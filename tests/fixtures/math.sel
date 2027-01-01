@@ -1,0 +1,9 @@
+use math@1.0.0
+
+{
+type: math.formula
+surface: asciimath
+projection: mathml
+
+t_90 = (0.5 (x - mu)^2) / sigma
+}

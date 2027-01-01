@@ -1,0 +1,53 @@
+lml "1.0"
+
+namespace genericode {
+  prefix genericode
+  uri "https://www.selagraph.org/ns/genericode#"
+}
+
+models Genericode {
+  class CodeList {
+    attribute title, String
+    attribute description, String
+    attribute version, String
+    attribute "canonical-uri", String
+    attribute entries, Entry
+    attribute columns, Column
+
+    mapping key_value {
+      map codeListId to: id
+      map codeListTitle to: title
+    }
+  }
+
+  class Entry {
+    attribute code, String { cardinality 1 }
+    attribute description, String
+    attribute "sort-key", String
+    attribute parent, String
+    attribute annotations, String
+  }
+
+  class Column {
+    attribute title, String
+    attribute type, String
+    attribute required, Boolean
+  }
+
+  enum SortOrder {
+    value ascending
+    value descending
+    value collation
+  }
+}
+
+profile genericode {
+  class CodeList {
+    role: block
+  }
+
+  projection html { target: "html" }
+  projection json { target: "json" }
+  projection jsonld { target: "jsonld" }
+  projection text { target: "text" }
+}

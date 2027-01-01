@@ -1,0 +1,14 @@
+use namespace@1.0.0
+
+{
+type: namespace.namespace
+uri: "https://www.selagraph.org/ns/rice#"
+prefix: rice
+}
+
+{
+type: namespace.term
+name: moisture
+namespace: rice
+iri: "https://www.selagraph.org/ns/rice#moisture"
+}

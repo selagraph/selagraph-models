@@ -1,0 +1,7 @@
+use matrix@1.0.0
+
+{
+type: matrix.symbol
+kind: qr
+value: "https://www.selagraph.org"
+}

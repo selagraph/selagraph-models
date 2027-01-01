@@ -1,0 +1,447 @@
+# The R5 catalogue lock of the standard model library.
+#
+# Each row mirrors one row of the Selagraph R5 catalogue: the model names it
+# lists, the registry module(s) that publish it, the scope and the document of
+# the series that specifies it, the root classes R5 names, the root classes
+# the published model declares, and explicit aliases or notes where an R5 name
+# maps to a differently named class of the published model. Every R5 row has
+# at least one published module and every registry module of the standard
+# library appears in at least one row; tests/verify_registry.py verifies the
+# lock and the declared classes.
+catalogue: selagraph-r5
+source: 'selagraph/docs sources/r5 (Selagraph R5: Model library catalogue)'
+rows:
+- id: document
+  r5_models: document, basicdoc, standoc, iso-standard
+  modules:
+  - iso-standard
+  scope: the document model
+  spec: 18
+  r5_root_classes:
+  - Document
+  - Section
+  - Clause
+  - Annex
+  - Foreword
+  - Introduction
+  - Bibliography
+  - Terms
+  declared_root_classes:
+  - Document
+  - Section
+  - Term
+  - Requirement
+  - Verification
+  - Admonition
+  - Media
+  - Section.Foreword
+  - Section.Introduction
+  - Section.Scope
+  - Section.Normref
+  - Section.Terms
+  - Section.Clause
+  - Section.Annex
+  root_class_aliases:
+    Clause: Section.Clause
+    Annex: Section.Annex
+    Foreword: Section.Foreword
+    Introduction: Section.Introduction
+    Terms: Term
+  root_class_notes:
+    Bibliography: the bibliography of a document is carried by the relaton bibliography items and the document bibliography projection; iso-standard declares no separate Bibliography class.
+    Terms: the terms section class is Section.Terms; the Term class carries each term.
+- id: requirement
+  r5_models: requirement, modspec
+  modules:
+  - requirement
+  - modspec
+  scope: requirements and conformance tests
+  spec: 18
+  r5_root_classes:
+  - Requirement
+  - Verification
+  - ConformanceTest
+  declared_root_classes:
+  - Requirement
+  - Verification
+  - ConformanceTest
+- id: glossarist
+  r5_models: glossarist
+  modules:
+  - glossarist
+  scope: terminology
+  spec: 19
+  r5_root_classes:
+  - Concept
+  - Designation
+  - DetailedDefinition
+  - ConceptSource
+  - LocalizedConcept
+  - RelatedConcept
+  - ConceptSystem
+  declared_root_classes:
+  - Concept
+  - Designation
+  - DetailedDefinition
+  - ConceptSource
+  - LocalizedConcept
+  - RelatedConcept
+  - ConceptSystem
+  - ExpressionDesignation
+- id: relaton
+  r5_models: relaton
+  modules:
+  - relaton
+  scope: bibliography
+  spec: 19
+  r5_root_classes:
+  - BibliographicItem
+  - Citation
+  - DocumentIdentifier
+  - Contributor
+  declared_root_classes:
+  - BibliographicItem
+  - Citation
+  - DocumentIdentifier
+  - Contributor
+- id: pubid
+  r5_models: pubid
+  modules:
+  - pubid
+  scope: identifiers
+  spec: 19
+  r5_root_classes:
+  - Pubid
+  - Isbn
+  - Iso
+  - Identifier
+  declared_root_classes:
+  - Pubid
+  - Isbn
+  - Iso
+  - Identifier
+- id: genericode
+  r5_models: genericode
+  modules:
+  - genericode
+  scope: code lists
+  spec: 19
+  r5_root_classes:
+  - CodeList
+  - Entry
+  declared_root_classes:
+  - CodeList
+  - Entry
+  - Column
+- id: math-plurimath
+  r5_models: math (plurimath)
+  modules:
+  - math
+  - plurimath
+  scope: mathematics
+  spec: 20
+  r5_root_classes:
+  - Formula
+  declared_root_classes:
+  - Formula
+  - FormulaTree
+  - Variable
+- id: units
+  r5_models: units (unitsml, unitsdb)
+  modules:
+  - units
+  - unitsml
+  scope: units and quantities
+  spec: 20
+  r5_root_classes:
+  - Quantity
+  - Unit
+  declared_root_classes:
+  - Quantity
+  - Unit
+  - Dimension
+  - Prefix
+  - UnitSystem
+  - QuantityKind
+- id: chem
+  r5_models: chem (asciichem, chemicalml, chemomer)
+  modules:
+  - chem
+  scope: chemistry
+  spec: 20
+  r5_root_classes:
+  - Substance
+  - Formula
+  - Reaction
+  declared_root_classes:
+  - Substance
+  - Formula
+  - Reaction
+- id: date-era-han
+  r5_models: date, era, han
+  modules:
+  - date
+  - era
+  - han
+  scope: dates and calendars
+  spec: 20
+  r5_root_classes:
+  - Date
+  - Era
+  - HanDate
+  declared_root_classes:
+  - Date
+  - Era
+  - HanDate
+  - Han
+  - HanEra
+- id: version
+  r5_models: version (versionian)
+  modules:
+  - version
+  scope: versions
+  spec: 20
+  r5_root_classes:
+  - Version
+  - VersionScheme
+  declared_root_classes:
+  - Version
+  - VersionScheme
+- id: diagram
+  r5_models: diagram (etassia)
+  modules:
+  - diagram
+  scope: diagrams
+  spec: 21
+  r5_root_classes:
+  - Diagram
+  - Node
+  - Edge
+  declared_root_classes:
+  - Diagram
+  - Node
+  - Edge
+- id: vector
+  r5_models: vector (eikogram)
+  modules:
+  - vector
+  scope: vector graphics
+  spec: 21
+  r5_root_classes:
+  - Graphic
+  - Shape
+  - Path
+  declared_root_classes:
+  - Graphic
+  - Shape
+  - Path
+- id: raster
+  r5_models: raster (eikopixel)
+  modules:
+  - raster
+  scope: raster images
+  spec: 21
+  r5_root_classes:
+  - Image
+  declared_root_classes:
+  - Image
+- id: matrix
+  r5_models: matrix (eikomatrix)
+  modules:
+  - matrix
+  scope: matrix symbols, QR
+  spec: 21
+  r5_root_classes:
+  - Symbol
+  declared_root_classes:
+  - Symbol
+- id: claricle
+  r5_models: claricle
+  modules:
+  - claricle
+  scope: the visual hub
+  spec: 21
+  r5_root_classes:
+  - Visual
+  - Lens
+  declared_root_classes:
+  - Visual
+  - Lens
+- id: font
+  r5_models: font (fontist, fontisan)
+  modules:
+  - font
+  scope: fonts as output directives
+  spec: 21
+  r5_root_classes:
+  - Font
+  - FontFormula
+  - Metrics
+  declared_root_classes:
+  - Font
+  - FontFormula
+  - Metrics
+- id: gml
+  r5_models: gml (ogc-gml)
+  modules:
+  - gml
+  scope: geospatial
+  spec: 21
+  r5_root_classes:
+  - Feature
+  - Geometry
+  declared_root_classes:
+  - Feature
+  - Geometry
+- id: edoxen
+  r5_models: edoxen
+  modules:
+  - edoxen
+  scope: meetings and resolutions
+  spec: 22
+  r5_root_classes:
+  - Meeting
+  - Agenda
+  - Minutes
+  - Motion
+  - Voting
+  - Decision
+  declared_root_classes:
+  - Meeting
+  - Agenda
+  - Minutes
+  - Motion
+  - Voting
+  - Decision
+  - AgendaItem
+  - VoteCounts
+  - VoteRecord
+  - Action
+- id: annotation
+  r5_models: annotation
+  modules:
+  - annotation
+  scope: the annotation base model
+  spec: 23
+  r5_root_classes:
+  - Annotation
+  - Text
+  - Marker
+  - Entry
+  - Registry
+  declared_root_classes:
+  - Annotation
+  - Text
+  - Marker
+  - Entry
+  - Registry
+- id: cham
+  r5_models: cham
+  modules:
+  - cham
+  scope: Classical Han with annotations
+  spec: 23
+  r5_root_classes:
+  - Book
+  - Piece
+  - Part
+  - Annotation
+  - Registry
+  declared_root_classes:
+  - Book
+  - Piece
+  - Part
+  - Annotation
+  - Registry
+  - Frontmatter
+  - AnnotationSection
+  - Reference
+  - Marker
+  - TextBlock
+- id: security
+  r5_models: security (enprot)
+  modules:
+  - security
+  scope: security and provenance
+  spec: 16
+  r5_root_classes:
+  - Classification
+  - Protected
+  - Stored
+  - ChainAnchor
+  - Policy
+  - Escrow
+  declared_root_classes:
+  - Classification
+  - Protected
+  - Stored
+  - ChainAnchor
+  - Policy
+  - Escrow
+- id: collection
+  r5_models: collection
+  modules:
+  - collection
+  scope: multi-document collections
+  spec: 14
+  r5_root_classes:
+  - Collection
+  - Member
+  declared_root_classes:
+  - Collection
+  - Member
+  - Reference
+- id: language
+  r5_models: language
+  modules:
+  - language
+  scope: language and script
+  spec: 15
+  r5_root_classes:
+  - LanguageCode
+  - ScriptCode
+  - ConversionSystem
+  - LocalizedString
+  declared_root_classes:
+  - LanguageCode
+  - ScriptCode
+  - ConversionSystem
+  - LocalizedString
+- id: namespace
+  r5_models: namespace
+  modules:
+  - namespace
+  scope: namespaces and IRIs
+  spec: 13
+  r5_root_classes:
+  - Namespace
+  - Prefix
+  - Term
+  declared_root_classes:
+  - Namespace
+  - Prefix
+  - Term
+- id: surface
+  r5_models: surface
+  modules:
+  - surface
+  scope: surfaces and data
+  spec: 9
+  r5_root_classes:
+  - Surface
+  - DataBlock
+  declared_root_classes:
+  - Surface
+  - DataBlock
+- id: math
+  r5_models: math
+  modules:
+  - math
+  scope: the formula value
+  spec: 5
+  r5_root_classes:
+  - Formula
+  declared_root_classes:
+  - Formula
+  - FormulaTree
+  - Variable

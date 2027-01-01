@@ -1,0 +1,9 @@
+use raster@1.0.0
+
+{
+type: raster.image
+encoding: png
+width: "640"
+height: "480"
+alt: A raster image
+}

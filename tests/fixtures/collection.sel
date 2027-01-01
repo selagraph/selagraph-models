@@ -1,0 +1,10 @@
+use collection@1.0.0
+
+{
+type: collection.collection
+id: selagraph-specs
+title: Selagraph specifications
+copyright-year: 2026
+publisher: Selagraph
+language: en
+}

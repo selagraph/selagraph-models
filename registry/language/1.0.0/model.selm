@@ -1,0 +1,53 @@
+lml "1.0"
+
+namespace language {
+  prefix language
+  uri "https://www.selagraph.org/ns/language#"
+}
+
+models Language {
+  class LanguageCode {
+    attribute code, String { cardinality 1 }
+    attribute name, String
+    attribute scope, String
+    attribute type, String
+  }
+
+  class ScriptCode {
+    attribute code, String { cardinality 1 }
+    attribute name, String
+    attribute numeric, String
+  }
+
+  class ConversionSystem {
+    attribute scheme, String { cardinality 1 }
+    attribute country, String
+    attribute "source-script", String
+    attribute "target-script", String
+    attribute year, String
+    attribute "unicode-version", String
+  }
+
+  class LocalizedString {
+    attribute locale, String
+    attribute text, String
+    attribute direction, String
+    attribute script, String
+    attribute language, String
+    attribute tag, String
+  }
+
+  class Locale {
+    attribute tag, String { cardinality 1 }
+    attribute language, String
+    attribute script, String
+    attribute region, String
+    attribute direction, String
+  }
+}
+
+profile language {
+  projection html { target: "html" }
+  projection json { target: "json" }
+  projection text { target: "text" }
+}

@@ -1,0 +1,35 @@
+lml "1.0"
+
+namespace claricle {
+  prefix claricle
+  uri "https://www.selagraph.org/ns/claricle#"
+}
+
+models Claricle {
+  class Visual {
+    attribute kind, String
+    attribute value, String
+    attribute lens, Lens
+    attribute projection, String
+    attribute caption, String
+    attribute alt, String
+  }
+
+  class Lens {
+    attribute name, String { cardinality 1 }
+    attribute target, String
+    attribute projection, String
+    attribute options, String
+    attribute source, String
+  }
+}
+
+profile claricle {
+  class Visual {
+    role: block
+  }
+
+  projection svg { target: "svg" }
+  projection json { target: "json" }
+  projection text { target: "text" }
+}

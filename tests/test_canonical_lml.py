@@ -463,6 +463,105 @@ class RegistryTest(unittest.TestCase):
         self.assertTrue(any("checksum" in problem for problem in problems), problems)
         self.assertTrue(any("not canonical LML" in problem for problem in problems), problems)
 
+    def test_every_r5_catalogue_row_is_published(self):
+        problems: list[str] = []
+        entries = verify_registry.verify_index(problems)
+        rows = verify_registry.verify_catalogue(entries, problems)
+        self.assertEqual(problems, [])
+        self.assertEqual(rows, 27)
+        catalogue = verify_registry.CATALOGUE
+        data = verify_registry.yaml.safe_load(catalogue.read_text())
+        for row in data["rows"]:
+            for module in row["modules"]:
+                self.assertTrue(
+                    any(
+                        entry["module"] == module and "profile" not in entry
+                        for entry in entries.values()
+                    ),
+                    f"row {row['id']} names unindexed module {module}",
+                )
+
+    def test_registry_models_declare_their_root_classes_and_projections(self):
+        problems: list[str] = []
+        entries = verify_registry.verify_index(problems)
+        self.assertEqual(problems, [])
+        for key, entry in entries.items():
+            if "profile" in entry:
+                continue
+            inspected = verify_registry.inspect_selm(
+                (verify_registry.ROOT / entry["path"]).read_text()
+            )
+            self.assertIn(entry["module"], key)
+            for root_class in entry["root_classes"]:
+                self.assertIn(root_class, inspected["classes"], f"{key} lacks {root_class}")
+            self.assertTrue(inspected["projections"], f"{key} declares no projection")
+            self.assertEqual(inspected["namespace_uri"], entry["namespace"], key)
+
+    def test_alias_modules_are_byte_identical(self):
+        problems: list[str] = []
+        entries = verify_registry.verify_index(problems)
+        self.assertEqual(problems, [])
+        for alias, canonical in (
+            ("modspec", "requirement"),
+            ("plurimath", "math"),
+            ("unitsml", "units"),
+        ):
+            alias_entry = entries[f"{alias}@1.0.0"]
+            canonical_entry = entries[f"{canonical}@1.0.0"]
+            self.assertEqual(alias_entry["alias_of"], canonical)
+            self.assertEqual(alias_entry["checksum"], canonical_entry["checksum"])
+            self.assertEqual(
+                (verify_registry.ROOT / alias_entry["path"]).read_bytes(),
+                (verify_registry.ROOT / canonical_entry["path"]).read_bytes(),
+            )
+
+    def test_transparency_record_is_valid_and_tampering_is_detected(self):
+        problems: list[str] = []
+        entries = verify_registry.verify_index(problems)
+        self.assertEqual(problems, [])
+        count = verify_registry.verify_transparency(entries, problems)
+        self.assertEqual(problems, [])
+        self.assertEqual(count, len(entries))
+        with tempfile.TemporaryDirectory(prefix="selagraph-transparency-") as directory:
+            temp = Path(directory)
+            shutil.copytree(REGISTRY, temp / "registry")
+            record = temp / "registry" / "transparency.yaml"
+            data = verify_registry.yaml.safe_load(record.read_text())
+            data["entries"][0]["checksum"] = "sha3-256:" + "0" * 64
+            record.write_text(verify_registry.yaml.safe_dump(data, sort_keys=False))
+            old_transparency = verify_registry.TRANSPARENCY
+            try:
+                verify_registry.TRANSPARENCY = record
+                tampered: list[str] = []
+                verify_registry.verify_transparency(entries, tampered)
+            finally:
+                verify_registry.TRANSPARENCY = old_transparency
+        self.assertTrue(any("hash" in problem for problem in tampered), tampered)
+        self.assertTrue(any("checksum" in problem for problem in tampered), tampered)
+
+    def test_missing_catalogue_row_is_reported(self):
+        with tempfile.TemporaryDirectory(prefix="selagraph-catalogue-") as directory:
+            temp = Path(directory)
+            shutil.copytree(REGISTRY, temp / "registry")
+            catalogue = temp / "registry" / "catalogue.yaml"
+            data = verify_registry.yaml.safe_load(catalogue.read_text())
+            data["rows"] = [row for row in data["rows"] if row["id"] != "chem"]
+            catalogue.write_text(verify_registry.yaml.safe_dump(data, sort_keys=False))
+            old_catalogue = verify_registry.CATALOGUE
+            try:
+                verify_registry.CATALOGUE = catalogue
+                problems: list[str] = []
+                entries = verify_registry.verify_index(problems)
+                self.assertEqual(problems, [])
+                verify_registry.verify_catalogue(entries, problems)
+            finally:
+                verify_registry.CATALOGUE = old_catalogue
+        self.assertTrue(
+            any("chem" in problem and "not referenced" in problem for problem in problems),
+            problems,
+        )
+        self.assertTrue(any("26 rows" in problem for problem in problems), problems)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -2,116 +2,497 @@
 #
 # Every entry names one model version: its module, its version, the
 # sha3-256 checksum of its `model.selm` bytes, the path of the file relative
-# to the repository root, the namespace IRI its classes live under, and a
-# description. The layout the engine's registry resolution reads is
+# to the repository root, the namespace IRI its classes live under, a
+# description, the root classes it declares, its licence and its provenance.
+# An alias entry (`alias_of`) registers the same model bytes under a family
+# name; its checksum and bytes are identical to the canonical entry. The
+# layout the engine's registry resolution reads is
 # `<registry>/<module>/<version>/model.selm`; point `SELAGRAPH_REGISTRY` at
 # the `registry/` directory of a checkout of this repository.
+# `registry/catalogue.yaml` maps every row of Selagraph R5 to its registry
+# module(s) and is verified by tests/verify_registry.py.
 registry: selagraph-models
 models:
-  - module: iso-standard
-    version: 1.0.0
-    checksum: sha3-256:0817dfb6b3e5ee37ffa8707d1834dd729a043dedb688389af88b0ce5dfd32ff7
-    path: registry/iso-standard/1.0.0/model.selm
-    namespace: https://www.selagraph.org/ns/iso-standard#
-    description: The ISO document model — document, sections, clauses, annexes, terms and requirements, with delegated titles.
-  - module: relaton
-    version: 1.0.0
-    checksum: sha3-256:046bfd8b8899919bd91eca3a03d23b7c036ed96f274d324339895d0d4a705026
-    path: registry/relaton/1.0.0/model.selm
-    namespace: https://www.selagraph.org/ns/relaton#
-    description: The Relaton bibliographic model — bibliographic items, citations, document identifiers and contributors.
-  - module: glossarist
-    version: 1.0.0
-    checksum: sha3-256:176af921844bad1a5dcd95d0c709b0ad74cfc21106360238ff97c2459876bd11
-    path: registry/glossarist/1.0.0/model.selm
-    namespace: https://www.selagraph.org/ns/glossarist#
-    description: The glossarist terminology model — concepts, designations, definitions, sources and relations.
-  - module: pubid
-    version: 1.0.0
-    checksum: sha3-256:cb4aed3bf8190121ce4d992d6f9e5e71b55357562466dff44e1f34d3ae8de2b9
-    path: registry/pubid/1.0.0/model.selm
-    namespace: https://www.selagraph.org/ns/pubid#
-    description: The pubid identifier model — identifiers and their flavours (ISO, ISBN).
-  - module: units
-    version: 1.0.0
-    checksum: sha3-256:b1a919af8bf89fa5d1c8ca2431e6b92155124cab084cad1afcc3484494b746d2
-    path: registry/units/1.0.0/model.selm
-    namespace: https://www.selagraph.org/ns/unitsml#
-    description: The unitsml/unitsdb model under the module name the specifications and samples use — quantities, units, dimensions, prefixes and quantity kinds.
-  - module: unitsml
-    version: 1.0.0
-    checksum: sha3-256:b1a919af8bf89fa5d1c8ca2431e6b92155124cab084cad1afcc3484494b746d2
-    path: registry/unitsml/1.0.0/model.selm
-    namespace: https://www.selagraph.org/ns/unitsml#
-    description: The unitsml family name — the same units model as `units`, registered under the family name.
-  - module: edoxen
-    version: 1.0.0
-    checksum: sha3-256:4a4c0433014f0f96d119cbf6ce404295ea2f4c56831e3e9f2b50d343674d24eb
-    path: registry/edoxen/1.0.0/model.selm
-    namespace: https://www.selagraph.org/ns/edoxen#
-    description: The edoxen governance model — meetings, agendas, minutes, motions, voting and decisions.
-  - module: cham
-    version: 1.0.0
-    checksum: sha3-256:c2e964228504725807ea64b83b54357b788213f4824cbafbfd28584a6f982d3f
-    path: registry/cham/1.0.0/model.selm
-    namespace: https://www.selagraph.org/ns/cham#
-    description: The CHAM profile of the annotation model — books, pieces, parts, annotation sections, annotations, references and registries.
-  - module: selm
-    version: "1.0"
-    checksum: sha3-256:4294a48d68c7adf4707907d9b5a3ba1a7ccb83e20b8f75ff87431a1144437788
-    path: registry/selm/1.0/model.selm
-    namespace: https://www.selagraph.org/ns/selm#
-    description: The Selagraph LML profile model — the Profile manifest, the Selagraph authoring-lens classes (ProfileBlock, Class, ContentModel, Param, Function, Config, Meta, Shorthand, SurfaceMember, ConfigOption, MetaSlot) and the shared extension classes (node, slot, region, template, view, rule, assertion, surface, projection, data, security, evaluation, annotation).
-    license: MIT
-    provenance: selagraph/selagraph-models registry/selm; original canonical LML profile model (profile 1.0).
-    profile:
-      name: selm
-      version: "1.0"
-      namespace: selm
-      uri: https://www.selagraph.org/ns/selm#
-      evaluator: selagraph
-      manifest: registry/selm/1.0/manifest.lml
-      checksum: sha3-256:46ba434e2b54ad7dbcaf5eee64b51f1f0343bdb3cb267dab8ed68e756e836c98
-      constructs:
-        - document
-        - node
-        - slot
-        - region
-        - profile
-        - template
-        - view
-        - rule
-        - assertion
-        - surface
-        - projection
-        - data
-        - security
-        - evaluation
-        - annotation
-  - module: primmel
-    version: "1.0"
-    checksum: sha3-256:bf66d14576fbec28d609b4c827bb124a9556f2c9eaabc2d17f1221fd9b55c7ea
-    path: registry/primmel/1.0/model.selm
-    namespace: "urn:primmel:vocab:"
-    description: The Primmel LML profile model — the Profile manifest and the Primmel executable-standard constructs (subject, requirement, limit, conformance-test, verdict, evidence, process, state-machine, form, passport).
-    license: MIT
-    provenance: Pinned canonical LML transcription of the Primmel construct registry (primmel/spec, Annex A; MIT, Primmel project contributors); upstream publication and release versions are the owner's decision.
-    profile:
-      name: primmel
-      version: "1.0"
-      namespace: primmel
-      uri: "urn:primmel:vocab:"
-      evaluator: primmel
-      manifest: registry/primmel/1.0/manifest.lml
-      checksum: sha3-256:6db9838608794a24019258fd7053117d57903d5292662b7b97e583e71c91f67e
-      constructs:
-        - subject
-        - requirement
-        - limit
-        - conformance-test
-        - verdict
-        - evidence
-        - process
-        - state-machine
-        - form
-        - passport
+- module: iso-standard
+  version: 1.0.0
+  checksum: sha3-256:0817dfb6b3e5ee37ffa8707d1834dd729a043dedb688389af88b0ce5dfd32ff7
+  path: registry/iso-standard/1.0.0/model.selm
+  namespace: https://www.selagraph.org/ns/iso-standard#
+  description: The ISO document model — document, sections, clauses, annexes, terms and requirements, with delegated titles.
+  license: MIT
+  provenance: selagraph/selagraph-models registry/iso-standard; original model from the Selagraph R5 catalogue (MIT).
+  root_classes:
+  - Document
+  - Section
+  - Term
+  - Requirement
+  - Verification
+  - Admonition
+  - Media
+- module: relaton
+  version: 1.0.0
+  checksum: sha3-256:046bfd8b8899919bd91eca3a03d23b7c036ed96f274d324339895d0d4a705026
+  path: registry/relaton/1.0.0/model.selm
+  namespace: https://www.selagraph.org/ns/relaton#
+  description: The Relaton bibliographic model — bibliographic items, citations, document identifiers and contributors.
+  license: MIT
+  provenance: selagraph/selagraph-models registry/relaton; original model from the Selagraph R5 catalogue (MIT).
+  root_classes:
+  - BibliographicItem
+  - Citation
+  - DocumentIdentifier
+  - Contributor
+- module: glossarist
+  version: 1.0.0
+  checksum: sha3-256:176af921844bad1a5dcd95d0c709b0ad74cfc21106360238ff97c2459876bd11
+  path: registry/glossarist/1.0.0/model.selm
+  namespace: https://www.selagraph.org/ns/glossarist#
+  description: The glossarist terminology model — concepts, designations, definitions, sources and relations.
+  license: MIT
+  provenance: selagraph/selagraph-models registry/glossarist; original model from the Selagraph R5 catalogue (MIT).
+  root_classes:
+  - Concept
+  - Designation
+  - ExpressionDesignation
+  - DetailedDefinition
+  - ConceptSource
+  - LocalizedConcept
+  - RelatedConcept
+  - ConceptSystem
+- module: pubid
+  version: 1.0.0
+  checksum: sha3-256:cb4aed3bf8190121ce4d992d6f9e5e71b55357562466dff44e1f34d3ae8de2b9
+  path: registry/pubid/1.0.0/model.selm
+  namespace: https://www.selagraph.org/ns/pubid#
+  description: The pubid identifier model — identifiers and their flavours (ISO, ISBN).
+  license: MIT
+  provenance: selagraph/selagraph-models registry/pubid; original model from the Selagraph R5 catalogue (MIT).
+  root_classes:
+  - Identifier
+  - Iso
+  - Isbn
+  - Pubid
+- module: units
+  version: 1.0.0
+  checksum: sha3-256:b1a919af8bf89fa5d1c8ca2431e6b92155124cab084cad1afcc3484494b746d2
+  path: registry/units/1.0.0/model.selm
+  namespace: https://www.selagraph.org/ns/unitsml#
+  description: The unitsml/unitsdb model under the module name the specifications and samples use — quantities, units, dimensions, prefixes and quantity kinds.
+  license: MIT
+  provenance: selagraph/selagraph-models registry/units; original model from the Selagraph R5 catalogue (MIT).
+  root_classes:
+  - Quantity
+  - Unit
+  - Dimension
+  - Prefix
+  - UnitSystem
+  - QuantityKind
+- module: unitsml
+  version: 1.0.0
+  checksum: sha3-256:b1a919af8bf89fa5d1c8ca2431e6b92155124cab084cad1afcc3484494b746d2
+  path: registry/unitsml/1.0.0/model.selm
+  namespace: https://www.selagraph.org/ns/unitsml#
+  description: The unitsml family name — the same units model as `units`, registered under the family name.
+  license: MIT
+  provenance: selagraph/selagraph-models registry/unitsml; original model from the Selagraph R5 catalogue (MIT).
+  root_classes:
+  - Quantity
+  - Unit
+  - Dimension
+  - Prefix
+  - UnitSystem
+  - QuantityKind
+  alias_of: units
+- module: edoxen
+  version: 1.0.0
+  checksum: sha3-256:4a4c0433014f0f96d119cbf6ce404295ea2f4c56831e3e9f2b50d343674d24eb
+  path: registry/edoxen/1.0.0/model.selm
+  namespace: https://www.selagraph.org/ns/edoxen#
+  description: The edoxen governance model — meetings, agendas, minutes, motions, voting and decisions.
+  license: MIT
+  provenance: selagraph/selagraph-models registry/edoxen; original model from the Selagraph R5 catalogue (MIT).
+  root_classes:
+  - Meeting
+  - Agenda
+  - AgendaItem
+  - Minutes
+  - Motion
+  - Voting
+  - VoteCounts
+  - VoteRecord
+  - Decision
+  - Action
+- module: cham
+  version: 1.0.0
+  checksum: sha3-256:c2e964228504725807ea64b83b54357b788213f4824cbafbfd28584a6f982d3f
+  path: registry/cham/1.0.0/model.selm
+  namespace: https://www.selagraph.org/ns/cham#
+  description: The CHAM profile of the annotation model — books, pieces, parts, annotation sections, annotations, references and registries.
+  license: MIT
+  provenance: selagraph/selagraph-models registry/cham; original model from the Selagraph R5 catalogue (MIT).
+  root_classes:
+  - Book
+  - Piece
+  - Part
+  - Frontmatter
+  - AnnotationSection
+  - Annotation
+  - Reference
+  - Registry
+  - Marker
+  - TextBlock
+- module: annotation
+  version: 1.0.0
+  checksum: sha3-256:f5adfe8d7564e107b11d640e5a473d2d6c3220a7d133229adb33447f0d880e19
+  path: registry/annotation/1.0.0/model.selm
+  namespace: https://www.selagraph.org/ns/annotation#
+  description: The base annotation model — annotations, annotation texts, markers, entries, registries and hierarchies.
+  root_classes:
+  - Annotation
+  - Text
+  - Marker
+  - Entry
+  - Registry
+  license: MIT
+  provenance: selagraph/selagraph-models registry/annotation; original model from the Selagraph R5 catalogue (MIT).
+  spec: R5
+- module: chem
+  version: 1.0.0
+  checksum: sha3-256:7592cbde00fb08bde6e3655b41290dbbe3d271e6ee9f7bb85cc8ce1e92bbe165
+  path: registry/chem/1.0.0/model.selm
+  namespace: https://www.selagraph.org/ns/chem#
+  description: The chemistry model (asciichem, chemicalml, chemomer) — substances, formulas and reactions.
+  root_classes:
+  - Substance
+  - Formula
+  - Reaction
+  license: MIT
+  provenance: selagraph/selagraph-models registry/chem; original model from the Selagraph R5 catalogue (MIT).
+  spec: R5
+- module: claricle
+  version: 1.0.0
+  checksum: sha3-256:3fb258b4e80a59f99992360d1e54e740a9c2a951ce63f0938b857bcc35ae2d1a
+  path: registry/claricle/1.0.0/model.selm
+  namespace: https://www.selagraph.org/ns/claricle#
+  description: 'The claricle model — the visual hub: visual values and lenses.'
+  root_classes:
+  - Visual
+  - Lens
+  license: MIT
+  provenance: selagraph/selagraph-models registry/claricle; original model from the Selagraph R5 catalogue (MIT).
+  spec: R5
+- module: collection
+  version: 1.0.0
+  checksum: sha3-256:47ab4ac95f282aacbfd55722b36edf63767374c6f6668ed463d49c7b22a2d118
+  path: registry/collection/1.0.0/model.selm
+  namespace: https://www.selagraph.org/ns/collection#
+  description: The collection model — multi-document collections, members and cross-document references.
+  root_classes:
+  - Collection
+  - Member
+  - Reference
+  license: MIT
+  provenance: selagraph/selagraph-models registry/collection; original model from the Selagraph R5 catalogue (MIT).
+  spec: R5
+- module: date
+  version: 1.0.0
+  checksum: sha3-256:dce639e00aca4828bf9cc513d40c7ecbc20758a3f1f187762b713bb2b54c11dd
+  path: registry/date/1.0.0/model.selm
+  namespace: https://www.selagraph.org/ns/date#
+  description: The date model — ISO 8601 dates and era dates.
+  root_classes:
+  - Date
+  - Han
+  license: MIT
+  provenance: selagraph/selagraph-models registry/date; original model from the Selagraph R5 catalogue (MIT).
+  spec: R5
+- module: diagram
+  version: 1.0.0
+  checksum: sha3-256:2d473b65cb3a73fc8c69ecc761619857027e29bfef725819e27e2550eac72c49
+  path: registry/diagram/1.0.0/model.selm
+  namespace: https://www.selagraph.org/ns/diagram#
+  description: The diagram (etassia) model — diagrams, nodes and edges with Mermaid and PlantUML surfaces.
+  root_classes:
+  - Diagram
+  - Node
+  - Edge
+  license: MIT
+  provenance: selagraph/selagraph-models registry/diagram; original model from the Selagraph R5 catalogue (MIT).
+  spec: R5
+- module: era
+  version: 1.0.0
+  checksum: sha3-256:4375bfeebf5cc6d9d4a5ba49d91aef4faaeac86e8ec36cf6719b8c04341c1fb4
+  path: registry/era/1.0.0/model.selm
+  namespace: https://www.selagraph.org/ns/era#
+  description: The era model — named calendar periods with a start and an end.
+  root_classes:
+  - Era
+  license: MIT
+  provenance: selagraph/selagraph-models registry/era; original model from the Selagraph R5 catalogue (MIT).
+  spec: R5
+- module: font
+  version: 1.0.0
+  checksum: sha3-256:b902da175ad583e33cae3f99a8d89654aab630d21eca696398d34d2bf2f0d421
+  path: registry/font/1.0.0/model.selm
+  namespace: https://www.selagraph.org/ns/font#
+  description: The font (fontist, fontisan) model — fonts, font formulas and metrics as output directives.
+  root_classes:
+  - Font
+  - FontFormula
+  - Metrics
+  license: MIT
+  provenance: selagraph/selagraph-models registry/font; original model from the Selagraph R5 catalogue (MIT).
+  spec: R5
+- module: genericode
+  version: 1.0.0
+  checksum: sha3-256:7f097af508023cff5b06c2eb04e0e9683473c8bf90811ef7616eefa4d673bbdc
+  path: registry/genericode/1.0.0/model.selm
+  namespace: https://www.selagraph.org/ns/genericode#
+  description: The genericode code-list model — code lists, entries and columns.
+  root_classes:
+  - CodeList
+  - Entry
+  - Column
+  license: MIT
+  provenance: selagraph/selagraph-models registry/genericode; original model from the Selagraph R5 catalogue (MIT).
+  spec: R5
+- module: gml
+  version: 1.0.0
+  checksum: sha3-256:714139f4cff42f9b92a722190d37653967df73c9f8f0a811e7a56c334fbf502e
+  path: registry/gml/1.0.0/model.selm
+  namespace: https://www.selagraph.org/ns/gml#
+  description: The GML (ogc-gml) model — geospatial features and geometries.
+  root_classes:
+  - Feature
+  - Geometry
+  license: MIT
+  provenance: selagraph/selagraph-models registry/gml; original model from the Selagraph R5 catalogue (MIT).
+  spec: R5
+- module: han
+  version: 1.0.0
+  checksum: sha3-256:27cecd9a964184e5d8d0223c911d177bc67e801652bf8ff6af817a216bbedabd
+  path: registry/han/1.0.0/model.selm
+  namespace: https://www.selagraph.org/ns/han#
+  description: The Han date model — Han-era dates and eras.
+  root_classes:
+  - HanDate
+  - HanEra
+  license: MIT
+  provenance: selagraph/selagraph-models registry/han; original model from the Selagraph R5 catalogue (MIT).
+  spec: R5
+- module: language
+  version: 1.0.0
+  checksum: sha3-256:b4448d12c8eb085808327d2c29a1b94767fdcdb5b23b1d0b96e7620fc9153865
+  path: registry/language/1.0.0/model.selm
+  namespace: https://www.selagraph.org/ns/language#
+  description: The language model — language and script codes, conversion systems and localized strings.
+  root_classes:
+  - LanguageCode
+  - ScriptCode
+  - ConversionSystem
+  - LocalizedString
+  license: MIT
+  provenance: selagraph/selagraph-models registry/language; original model from the Selagraph R5 catalogue (MIT).
+  spec: R5
+- module: math
+  version: 1.0.0
+  checksum: sha3-256:17b3c4345bf0ee00f4f48830ff6aafa057000d0eece3fd2d5a58b14463ce769f
+  path: registry/math/1.0.0/model.selm
+  namespace: https://www.selagraph.org/ns/math#
+  description: The math (plurimath) model — formulas, their surfaces and targets, and formula trees.
+  root_classes:
+  - Formula
+  - FormulaTree
+  - Variable
+  license: MIT
+  provenance: selagraph/selagraph-models registry/math; original model from the Selagraph R5 catalogue (MIT).
+  spec: R5
+- module: matrix
+  version: 1.0.0
+  checksum: sha3-256:cdf9b6888a4ab0f1955336c903d52a7d05924f651a6ddeed946203a3d3df9879
+  path: registry/matrix/1.0.0/model.selm
+  namespace: https://www.selagraph.org/ns/matrix#
+  description: The matrix (eikomatrix) model — matrix symbols and QR codes.
+  root_classes:
+  - Symbol
+  license: MIT
+  provenance: selagraph/selagraph-models registry/matrix; original model from the Selagraph R5 catalogue (MIT).
+  spec: R5
+- module: modspec
+  version: 1.0.0
+  checksum: sha3-256:b95e48045e4971617130ea47b0526528935f88d449440b1913509b5a4fa8967a
+  path: registry/modspec/1.0.0/model.selm
+  namespace: https://www.selagraph.org/ns/requirement#
+  description: The ModSpec family name — the same requirement model as `requirement`, registered under the ModSpec name.
+  root_classes:
+  - Requirement
+  - Verification
+  - ConformanceTest
+  license: MIT
+  provenance: selagraph/selagraph-models registry/modspec; original model from the Selagraph R5 catalogue (MIT).
+  spec: R5
+  alias_of: requirement
+- module: namespace
+  version: 1.0.0
+  checksum: sha3-256:a4c55bc01efc91a693cc4fd828610b8f37edd1e6d4b5fcad2c7d1b8ded36439f
+  path: registry/namespace/1.0.0/model.selm
+  namespace: https://www.selagraph.org/ns/namespace#
+  description: The namespace model — namespaces, prefixes, terms and alignments.
+  root_classes:
+  - Namespace
+  - Prefix
+  - Term
+  license: MIT
+  provenance: selagraph/selagraph-models registry/namespace; original model from the Selagraph R5 catalogue (MIT).
+  spec: R5
+- module: plurimath
+  version: 1.0.0
+  checksum: sha3-256:17b3c4345bf0ee00f4f48830ff6aafa057000d0eece3fd2d5a58b14463ce769f
+  path: registry/plurimath/1.0.0/model.selm
+  namespace: https://www.selagraph.org/ns/math#
+  description: The plurimath family name — the same math model as `math`, registered under the plurimath name.
+  root_classes:
+  - Formula
+  - FormulaTree
+  - Variable
+  license: MIT
+  provenance: selagraph/selagraph-models registry/plurimath; original model from the Selagraph R5 catalogue (MIT).
+  spec: R5
+  alias_of: math
+- module: raster
+  version: 1.0.0
+  checksum: sha3-256:7fed8716d32892fc96fa8cc201a0b348e3bc5318522d500b6da881b337f59937
+  path: registry/raster/1.0.0/model.selm
+  namespace: https://www.selagraph.org/ns/raster#
+  description: The raster (eikopixel) model — raster images.
+  root_classes:
+  - Image
+  license: MIT
+  provenance: selagraph/selagraph-models registry/raster; original model from the Selagraph R5 catalogue (MIT).
+  spec: R5
+- module: requirement
+  version: 1.0.0
+  checksum: sha3-256:b95e48045e4971617130ea47b0526528935f88d449440b1913509b5a4fa8967a
+  path: registry/requirement/1.0.0/model.selm
+  namespace: https://www.selagraph.org/ns/requirement#
+  description: The requirement and ModSpec model — requirements, obligations, verifications and conformance tests.
+  root_classes:
+  - Requirement
+  - Verification
+  - ConformanceTest
+  license: MIT
+  provenance: selagraph/selagraph-models registry/requirement; original model from the Selagraph R5 catalogue (MIT).
+  spec: R5
+- module: security
+  version: 1.0.0
+  checksum: sha3-256:51c93c12030d87d8569031e47ae2ebf09ee70b63a885f75bc6ce7baa2340730d
+  path: registry/security/1.0.0/model.selm
+  namespace: https://www.selagraph.org/ns/security#
+  description: The security (enprot) model — classification, protected and stored content, chain anchors, policy and escrow.
+  root_classes:
+  - Classification
+  - Protected
+  - Stored
+  - ChainAnchor
+  - Policy
+  - Escrow
+  license: MIT
+  provenance: selagraph/selagraph-models registry/security; original model from the Selagraph R5 catalogue (MIT).
+  spec: R5
+- module: surface
+  version: 1.0.0
+  checksum: sha3-256:6249174cbdf6ce6641eab75c5fed5d0920a0ac4be0c73bab8a39f1318934f019
+  path: registry/surface/1.0.0/model.selm
+  namespace: https://www.selagraph.org/ns/surface#
+  description: The surface model — surfaces with parse and render operations, and data blocks.
+  root_classes:
+  - Surface
+  - DataBlock
+  license: MIT
+  provenance: selagraph/selagraph-models registry/surface; original model from the Selagraph R5 catalogue (MIT).
+  spec: R5
+- module: vector
+  version: 1.0.0
+  checksum: sha3-256:9ff4b49138d445691c948197b31321fb875b22795a26fcdb535a67484381921e
+  path: registry/vector/1.0.0/model.selm
+  namespace: https://www.selagraph.org/ns/vector#
+  description: The vector (eikogram) model — vector graphics, shapes and paths.
+  root_classes:
+  - Graphic
+  - Shape
+  - Path
+  license: MIT
+  provenance: selagraph/selagraph-models registry/vector; original model from the Selagraph R5 catalogue (MIT).
+  spec: R5
+- module: version
+  version: 1.0.0
+  checksum: sha3-256:4e2119dbeb0215ad49c5bf74c99b7226f6e1febfbdb8f6365f7a77495c6cb028
+  path: registry/version/1.0.0/model.selm
+  namespace: https://www.selagraph.org/ns/version#
+  description: The version (versionian) model — versions and declarative version schemes.
+  root_classes:
+  - Version
+  - VersionScheme
+  - Scheme
+  license: MIT
+  provenance: selagraph/selagraph-models registry/version; original model from the Selagraph R5 catalogue (MIT).
+  spec: R5
+- module: selm
+  version: '1.0'
+  checksum: sha3-256:4294a48d68c7adf4707907d9b5a3ba1a7ccb83e20b8f75ff87431a1144437788
+  path: registry/selm/1.0/model.selm
+  namespace: https://www.selagraph.org/ns/selm#
+  description: The Selagraph LML profile model — the Profile manifest, the Selagraph authoring-lens classes (ProfileBlock, Class, ContentModel, Param, Function, Config, Meta, Shorthand, SurfaceMember, ConfigOption, MetaSlot) and the shared extension classes (node, slot, region, template, view, rule, assertion, surface, projection, data, security, evaluation, annotation).
+  license: MIT
+  provenance: selagraph/selagraph-models registry/selm; original canonical LML profile model (profile 1.0).
+  profile:
+    name: selm
+    version: '1.0'
+    namespace: selm
+    uri: https://www.selagraph.org/ns/selm#
+    evaluator: selagraph
+    manifest: registry/selm/1.0/manifest.lml
+    checksum: sha3-256:46ba434e2b54ad7dbcaf5eee64b51f1f0343bdb3cb267dab8ed68e756e836c98
+    constructs:
+    - document
+    - node
+    - slot
+    - region
+    - profile
+    - template
+    - view
+    - rule
+    - assertion
+    - surface
+    - projection
+    - data
+    - security
+    - evaluation
+    - annotation
+- module: primmel
+  version: '1.0'
+  checksum: sha3-256:bf66d14576fbec28d609b4c827bb124a9556f2c9eaabc2d17f1221fd9b55c7ea
+  path: registry/primmel/1.0/model.selm
+  namespace: 'urn:primmel:vocab:'
+  description: The Primmel LML profile model — the Profile manifest and the Primmel executable-standard constructs (subject, requirement, limit, conformance-test, verdict, evidence, process, state-machine, form, passport).
+  license: MIT
+  provenance: Pinned canonical LML transcription of the Primmel construct registry (primmel/spec, Annex A; MIT, Primmel project contributors); upstream publication and release versions are the owner's decision.
+  profile:
+    name: primmel
+    version: '1.0'
+    namespace: primmel
+    uri: 'urn:primmel:vocab:'
+    evaluator: primmel
+    manifest: registry/primmel/1.0/manifest.lml
+    checksum: sha3-256:6db9838608794a24019258fd7053117d57903d5292662b7b97e583e71c91f67e
+    constructs:
+    - subject
+    - requirement
+    - limit
+    - conformance-test
+    - verdict
+    - evidence
+    - process
+    - state-machine
+    - form
+    - passport

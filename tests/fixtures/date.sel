@@ -1,0 +1,9 @@
+use date@1.0.0
+
+{
+type: date.date
+value: 2016-05-01
+precision: day
+}
+
+{ type: date.han, era: "Heisei", year: 1, month: 1, day: 8 | }

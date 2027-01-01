@@ -1,0 +1,57 @@
+lml "1.0"
+
+namespace math {
+  prefix math
+  uri "https://www.selagraph.org/ns/math#"
+}
+
+models Math {
+  class Formula {
+    attribute surface, FormulaSurface { cardinality 1 }
+    attribute projection, FormulaTarget
+    attribute text, String
+    attribute representation, String
+    attribute numbered, Boolean
+    attribute tree, FormulaTree
+  }
+
+  class FormulaTree {
+    attribute kind, String
+    attribute operator, String
+    attribute arguments, FormulaTree
+    attribute value, String
+  }
+
+  class Variable {
+    attribute name, String { cardinality 1 }
+    attribute text, String
+  }
+
+  enum FormulaSurface {
+    value asciimath
+    value latexmath
+    value umath
+    value mathml
+    value omml
+    value openmath
+  }
+
+  enum FormulaTarget {
+    value mathml
+    value svg
+    value latex
+    value omml
+    value openmath
+  }
+}
+
+profile math {
+  projection mathml { target: "mathml" }
+  projection svg { target: "svg" }
+  projection latex { target: "latex" }
+  projection omml { target: "omml" }
+  projection openmath { target: "openmath" }
+  projection html { target: "html" }
+  projection json { target: "json" }
+  projection text { target: "text" }
+}

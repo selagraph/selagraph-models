@@ -1,0 +1,13 @@
+use chem@1.0.0
+
+{
+type: chem.substance
+identity: "InChI=1S/H2O/h1H2"
+name: water
+formula { text: H2O }
+}
+
+{
+type: chem.reaction
+equation: "2 H2 + O2 -> 2 H2O"
+}
