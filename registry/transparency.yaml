@@ -259,4 +259,53 @@ entries:
   path: registry/cra/1.0.0/model.selm
   prev: sha3-256:40bace844156b1045a65b406c111eb4c34db1377c042ee7c4be7940bd64a949a
   record_hash: sha3-256:d1576fef6f3aa622c89351c45a55d389407b04db4c42b3287c7edbc5ba60cd15
-head: sha3-256:d1576fef6f3aa622c89351c45a55d389407b04db4c42b3287c7edbc5ba60cd15
+- seq: 37
+  module: metanorma
+  version: 1.0.0
+  checksum: sha3-256:8ad68637fa8dd6a8fae1714068ccc55a0e1daf36f3818df970b96d4aa3ca5cf0
+  path: registry/metanorma/1.0.0/model.selm
+  prev: sha3-256:d1576fef6f3aa622c89351c45a55d389407b04db4c42b3287c7edbc5ba60cd15
+  record_hash: sha3-256:36aea4e25d7288c32fa5b4c512be4648339eda2cfc6578d653871f424d568ae6
+- seq: 38
+  module: metanorma-iso
+  version: 1.0.0
+  checksum: sha3-256:58023f793c2f2de67932be26ec7d133c22d86e7c439a346d7d2f986263b14404
+  path: registry/metanorma-iso/1.0.0/model.selm
+  prev: sha3-256:36aea4e25d7288c32fa5b4c512be4648339eda2cfc6578d653871f424d568ae6
+  record_hash: sha3-256:f60563aa404e0b8c176f30f5dcf820285f72f2de879581f17a5e2eb4dd8c40e1
+- seq: 39
+  module: metanorma-iho
+  version: 1.0.0
+  checksum: sha3-256:dc86369eff6804d1056a621a0731c2652f7a5a57f1190e76ced7ed74c823f6f5
+  path: registry/metanorma-iho/1.0.0/model.selm
+  prev: sha3-256:f60563aa404e0b8c176f30f5dcf820285f72f2de879581f17a5e2eb4dd8c40e1
+  record_hash: sha3-256:679c9e94f6073f49bbd7717ff68e0547beedf1d8e8f3db2fec4a8153e239ff6a
+- seq: 40
+  module: metanorma-bipm
+  version: 1.0.0
+  checksum: sha3-256:1416e00d51d7727212df5e689f3bcb029981dda09eda2b94fad12c599881f80e
+  path: registry/metanorma-bipm/1.0.0/model.selm
+  prev: sha3-256:679c9e94f6073f49bbd7717ff68e0547beedf1d8e8f3db2fec4a8153e239ff6a
+  record_hash: sha3-256:3215e824921635fc2c21dfbe6f31f6282cf8980ac7e2e7cee0e5bddd72c3a54e
+- seq: 41
+  module: metanorma-pdfa
+  version: 1.0.0
+  checksum: sha3-256:d1bb1cf0a44788321590a4ab2b0285bd52c7dbf3c055d60b9abc5a26e7ee69d1
+  path: registry/metanorma-pdfa/1.0.0/model.selm
+  prev: sha3-256:3215e824921635fc2c21dfbe6f31f6282cf8980ac7e2e7cee0e5bddd72c3a54e
+  record_hash: sha3-256:9b1b4f4a1cd6d58424a9690ea8f07489230a1698c48e6f26c6d30d7398798199
+- seq: 42
+  module: metanorma-generic
+  version: 1.0.0
+  checksum: sha3-256:56d1e89eeb37e09c327c8191330eecf47b568d74766182c445fa8e36d3d346f1
+  path: registry/metanorma-generic/1.0.0/model.selm
+  prev: sha3-256:9b1b4f4a1cd6d58424a9690ea8f07489230a1698c48e6f26c6d30d7398798199
+  record_hash: sha3-256:eb3f89a06edca474aef40a7f3538881e7229b087aad9e9628c8042f0c91e5c00
+- seq: 43
+  module: mxg
+  version: 1.0.0
+  checksum: sha3-256:31207cbdb6564fdba7c22fbd6f571b21dcc198c9978d6801952b5531ed10a725
+  path: registry/mxg/1.0.0/model.selm
+  prev: sha3-256:eb3f89a06edca474aef40a7f3538881e7229b087aad9e9628c8042f0c91e5c00
+  record_hash: sha3-256:96d95c70e77a32f526dad7d335331a7a153e0933155a6c65fa1ec78741f68057
+head: sha3-256:96d95c70e77a32f526dad7d335331a7a153e0933155a6c65fa1ec78741f68057

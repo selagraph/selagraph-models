@@ -55,6 +55,13 @@ registry/
   transparency.yaml     the hash-chained transparency record
   PROVENANCE.md
   iso-standard/1.0.0/model.selm
+  metanorma/1.0.0/model.selm        (Metanorma document profile)
+  metanorma-iso/1.0.0/model.selm    (Metanorma ISO flavour)
+  metanorma-iho/1.0.0/model.selm    (Metanorma IHO flavour)
+  metanorma-bipm/1.0.0/model.selm   (Metanorma BIPM flavour)
+  metanorma-pdfa/1.0.0/model.selm   (Metanorma PDF/A flavour)
+  metanorma-generic/1.0.0/model.selm (Metanorma generic flavour)
+  mxg/1.0.0/model.selm              (MXG configuration and projection model)
   requirement/1.0.0/model.selm
   modspec/1.0.0/model.selm            (alias of requirement)
   relaton/1.0.0/model.selm
@@ -160,6 +167,9 @@ use relaton from "../registry/relaton/1.0.0/model.selm"
 | Model | Namespace | Scope |
 |---|---|---|
 | iso-standard | `https://www.selagraph.org/ns/iso-standard#` | document, sections, clauses, annexes, terms, requirements; localized regions for delegated titles |
+| metanorma | `https://www.selagraph.org/ns/metanorma#` | the canonical Metanorma document profile: document, section and boilerplate subclasses, blocks, inline roles, metadata/bibdata, enums, localized title regions and profile class title bindings |
+| metanorma-iso, metanorma-iho, metanorma-bipm, metanorma-pdfa, metanorma-generic | `https://www.selagraph.org/ns/<flavour>#` | the Metanorma flavour document profiles: the core Metanorma document vocabulary with flavour-specific namespace, module name and localized title regions |
+| mxg | `https://www.selagraph.org/ns/mxg#` | the MXG configuration and projection model: `Config.File` root and the nested data source, component, expansion, model, process, output, view, layout, profile, site, redirect and projection classes, attributes and key mappings (generated from the NextGraph LML schemas) |
 | requirement / modspec | `https://www.selagraph.org/ns/requirement#` | requirements, obligations, verifications and conformance tests |
 | relaton | `https://www.selagraph.org/ns/relaton#` | bibliographic items, citations, document identifiers, contributors |
 | glossarist | `https://www.selagraph.org/ns/glossarist#` | concepts, designations, definitions, sources, relations |

@@ -18,7 +18,14 @@ rows:
   r5_models: document, basicdoc, standoc, iso-standard
   modules:
   - iso-standard
-  scope: the document model
+  - metanorma
+  - metanorma-iso
+  - metanorma-iho
+  - metanorma-bipm
+  - metanorma-pdfa
+  - metanorma-generic
+  - mxg
+  scope: the document model and document-profile configuration models
   spec: 18
   r5_root_classes:
   - Document
@@ -44,6 +51,48 @@ rows:
   - Section.Terms
   - Section.Clause
   - Section.Annex
+  - Foreword
+  - Introduction
+  - Scope
+  - Normref
+  - Terms
+  - Clause
+  - Annex
+  - Bibliography
+  - Block
+  - Paragraph
+  - List
+  - Table
+  - Figure
+  - Example
+  - Formula
+  - SourceCode
+  - Quote
+  - BibliographyEntry
+  - Inline
+  - Metadata
+  - Bibdata
+  - Config.File
+  - Config.Component
+  - Config.DataSource
+  - Config.Expansion
+  - Config.Layout
+  - Config.Model
+  - Config.Output
+  - Config.Process
+  - Config.Profile
+  - Config.Redirect
+  - Config.Site
+  - Config.View
+  - Projection.Compose
+  - Projection.Definition
+  - Projection.Emit
+  - Projection.Fidelity
+  - Projection.Parameter
+  - Projection.Predicate
+  - Projection.ProfileBinding
+  - Projection.Query
+  - Projection.TransformDeclaration
   root_class_aliases:
     Clause: Section.Clause
     Annex: Section.Annex
@@ -51,7 +100,7 @@ rows:
     Introduction: Section.Introduction
     Terms: Term
   root_class_notes:
-    Bibliography: the bibliography of a document is carried by the relaton bibliography items and the document bibliography projection; iso-standard declares no separate Bibliography class.
+    Bibliography: the bibliography of a document is carried by the relaton bibliography items and the document bibliography projection; iso-standard declares no separate Bibliography class, while metanorma declares the Bibliography section subclass.
     Terms: the terms section class is Section.Terms; the Term class carries each term.
 - id: requirement
   r5_models: requirement, modspec

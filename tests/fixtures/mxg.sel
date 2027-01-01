@@ -1,0 +1,179 @@
+use mxg@1.0.0
+
+{
+type: mxg.config.file
+schema_version: "1"
+id: rice-site
+strict: true
+source_root: docs
+includes: [shared.yml]
+variants { locale: en }
+
+data_sources {
+  type: mxg.config.data-source
+  id: sources
+  file: input.yml
+  kind: "metanorma:document@1"
+  attach_to: scope
+  config_attributes { role: normative }
+  aliases: ["ISO 712"]
+}
+
+components {
+  type: mxg.config.component
+  id: component
+  inputs { documents: "metanorma:document@1" }
+  outputs { html: clause }
+}
+
+expansions {
+  type: mxg.config.expansion
+  id: expansion
+  component: component
+  members: [a, b]
+  bind { locale: en }
+}
+
+models {
+  type: mxg.config.model
+  id: document-model
+  kind: "metanorma:document@1"
+  config_attributes { role: normative }
+  aliases: [doc]
+
+  children {
+    type: mxg.config.model
+    id: child-model
+    kind: "metanorma:section@1"
+  }
+}
+
+processes {
+  type: mxg.config.process
+  id: compile
+  processor: metanorma
+  processor_method: compile
+  input { source: sources }
+  args { strict: true }
+  output: document-model
+}
+
+outputs {
+  type: mxg.config.output
+  id: html-output
+  processor: metanorma
+  processor_method: compile
+  input { source: document-model }
+  args { format: html }
+}
+
+views {
+  type: mxg.config.view
+  name: clauses
+  description: Clauses in reading order
+  query { kind: "metanorma:clause@1" }
+}
+
+layouts {
+  type: mxg.config.layout
+  name: routes
+  strategy: one-entry-per-route
+  group_by: kind
+  path_template: "{slug}.html"
+}
+
+profiles {
+  type: mxg.config.profile
+  name: iso
+  kind: document
+  version: "1.0.0"
+  source: metanorma
+  options { flavor: iso }
+}
+
+site {
+  type: mxg.config.site
+  base_url: "https://example.org/rice"
+  base_path: /
+  start_route: index
+  metadata { title: Rice }
+
+  redirects {
+    type: mxg.config.redirect
+    from: old
+    to: new
+    status: 301
+  }
+}
+
+parameters {
+  type: mxg.projection.parameter
+  name: locale
+  default: en
+  allowed_values: [en, fr]
+  description: The output locale.
+}
+
+transforms {
+  type: mxg.projection.transform-declaration
+  name: normalize-title
+  parameters { case: sentence }
+}
+
+projections {
+  type: mxg.projection.definition
+  schema_version: "1"
+  name: article
+  description: Article projection
+
+  select {
+    type: mxg.projection.query
+    kind: "metanorma:clause@1"
+
+    predicates {
+      type: mxg.projection.predicate
+      field: kind
+      operator: eq
+      value: clause
+    }
+  }
+
+  compose {
+    type: mxg.projection.compose
+    order: source
+    context: true
+  }
+
+  derives {
+    type: mxg.projection.transform-declaration
+    name: normalize-title
+  }
+
+  label {
+    type: mxg.projection.profile-binding
+    profile: iso
+    kind: label
+    style: short
+  }
+
+  present {
+    type: mxg.projection.profile-binding
+    profile: iso
+    kind: html
+  }
+
+  emits {
+    type: mxg.projection.emit
+    kind: html
+    layout: one-entry-per-route
+    destination: dist
+    path_template: "{slug}.html"
+  }
+
+  fidelity {
+    type: mxg.projection.fidelity
+    preserves: [identity, anchors]
+    allows: [reshape]
+  }
+}
+}

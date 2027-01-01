@@ -1,0 +1,634 @@
+lml "1.0"
+
+// The MXG configuration and projection model.
+// Generated deterministically from the NextGraph::Config::* and
+// NextGraph::Projection::* LML models by tools/generate_mxg_model.py;
+// do not edit by hand. Source LML files:
+//   generated/schema/lml/config/component.lml
+//   generated/schema/lml/config/data_source.lml
+//   generated/schema/lml/config/expansion.lml
+//   generated/schema/lml/config/file.lml
+//   generated/schema/lml/config/layout.lml
+//   generated/schema/lml/config/model.lml
+//   generated/schema/lml/config/output.lml
+//   generated/schema/lml/config/process.lml
+//   generated/schema/lml/config/profile.lml
+//   generated/schema/lml/config/redirect.lml
+//   generated/schema/lml/config/site.lml
+//   generated/schema/lml/config/view.lml
+//   generated/schema/lml/projection/compose.lml
+//   generated/schema/lml/projection/definition.lml
+//   generated/schema/lml/projection/emit.lml
+//   generated/schema/lml/projection/fidelity.lml
+//   generated/schema/lml/projection/parameter.lml
+//   generated/schema/lml/projection/predicate.lml
+//   generated/schema/lml/projection/profile_binding.lml
+//   generated/schema/lml/projection/query.lml
+//   generated/schema/lml/projection/transform_declaration.lml
+// Classes: NextGraph::Config::File, NextGraph::Config::Component, NextGraph::Config::DataSource, NextGraph::Config::Expansion, NextGraph::Config::Layout, NextGraph::Config::Model, NextGraph::Config::Output, NextGraph::Config::Process, NextGraph::Config::Profile, NextGraph::Config::Redirect, NextGraph::Config::Site, NextGraph::Config::View, NextGraph::Projection::Compose, NextGraph::Projection::Definition, NextGraph::Projection::Emit, NextGraph::Projection::Fidelity, NextGraph::Projection::Parameter, NextGraph::Projection::Predicate, NextGraph::Projection::ProfileBinding, NextGraph::Projection::Query, NextGraph::Projection::TransformDeclaration
+
+namespace mxg {
+  prefix mxg
+  uri "https://www.selagraph.org/ns/mxg#"
+}
+
+models Mxg {
+  class Config.File {
+    attribute schema_version, String
+    attribute id, String
+    attribute strict, Boolean
+    attribute includes {
+      type String
+      cardinality 0..n
+    }
+    attribute source_root, String
+    attribute data_sources {
+      type Config.DataSource
+      cardinality 0..n
+    }
+    attribute components {
+      type Config.Component
+      cardinality 0..n
+    }
+    attribute expansions {
+      type Config.Expansion
+      cardinality 0..n
+    }
+    attribute models {
+      type Config.Model
+      cardinality 0..n
+    }
+    attribute processes {
+      type Config.Process
+      cardinality 0..n
+    }
+    attribute outputs {
+      type Config.Output
+      cardinality 0..n
+    }
+    attribute views {
+      type Config.View
+      cardinality 0..n
+    }
+    attribute layouts {
+      type Config.Layout
+      cardinality 0..n
+    }
+    attribute profiles {
+      type Config.Profile
+      cardinality 0..n
+    }
+    attribute site, Config.Site
+    attribute variants, Hash
+    attribute parameters {
+      type Projection.Parameter
+      cardinality 0..n
+    }
+    attribute transforms {
+      type Projection.TransformDeclaration
+      cardinality 0..n
+    }
+    attribute projections {
+      type Projection.Definition
+      cardinality 0..n
+    }
+
+    mapping key_value {
+      map schema_version to: schema_version
+      map id to: id
+      map strict to: strict
+      map include to: includes
+      map source_root to: source_root
+      map data_sources to: data_sources
+      map components to: components
+      map expansions to: expansions
+      map models to: models
+      map processes to: processes
+      map outputs to: outputs
+      map views to: views
+      map layouts to: layouts
+      map profiles to: profiles
+      map site to: site
+      map variants to: variants
+      map parameters to: parameters
+      map transforms to: transforms
+      map projections to: projections
+    }
+  }
+
+  class Config.Component {
+    attribute id {
+      type String
+      cardinality 1
+    }
+    attribute inputs, Hash
+    attribute outputs, Hash
+    attribute models {
+      type Config.Model
+      cardinality 0..n
+    }
+    attribute processes {
+      type Config.Process
+      cardinality 0..n
+    }
+
+    mapping key_value {
+      map id to: id
+      map inputs to: inputs
+      map outputs to: outputs
+      map models to: models
+      map processes to: processes
+    }
+  }
+
+  class Config.DataSource {
+    attribute id {
+      type String
+      cardinality 1
+    }
+    attribute file, String
+    attribute root, String
+    attribute kind {
+      type String
+      pattern /^[a-z][a-z0-9-]*:[a-z][a-z0-9-]*(?:\+[a-z][a-z0-9-]*)?(?:@[0-9][0-9A-Za-z.-]*)?$/
+    }
+    attribute attach_to, String
+    attribute config_attributes, Hash
+    attribute aliases {
+      type String
+      cardinality 0..n
+    }
+
+    mapping key_value {
+      map id to: id
+      map file to: file
+      map root to: root
+      map kind to: kind
+      map attach_to to: attach_to
+      map attributes to: config_attributes
+      map aliases to: aliases
+    }
+  }
+
+  class Config.Expansion {
+    attribute id {
+      type String
+      cardinality 1
+    }
+    attribute component {
+      type String
+      cardinality 1
+    }
+    attribute members {
+      type String
+      cardinality 0..n
+      default = []
+    }
+    attribute bind, Hash
+
+    mapping key_value {
+      map id to: id
+      map component to: component
+      map members to: members
+      map bind to: bind
+    }
+  }
+
+  class Config.Layout {
+    attribute name {
+      type String
+      cardinality 1
+    }
+    attribute strategy, String
+    attribute group_by, String
+    attribute path_template, String
+
+    mapping key_value {
+      map name to: name
+      map strategy to: strategy
+      map group_by to: group_by
+      map path_template to: path_template
+    }
+  }
+
+  class Config.Model {
+    attribute id {
+      type String
+      cardinality 1
+    }
+    attribute kind {
+      type String
+      cardinality 1
+      pattern /^[a-z][a-z0-9-]*:[a-z][a-z0-9-]*(?:\+[a-z][a-z0-9-]*)?(?:@[0-9][0-9A-Za-z.-]*)?$/
+    }
+    attribute config_attributes, Hash
+    attribute aliases {
+      type String
+      cardinality 0..n
+    }
+    attribute children {
+      type Config.Model
+      cardinality 0..n
+    }
+
+    mapping key_value {
+      map id to: id
+      map kind to: kind
+      map attributes to: config_attributes
+      map aliases to: aliases
+      map children to: children
+    }
+  }
+
+  class Config.Output {
+    attribute id {
+      type String
+      cardinality 1
+    }
+    attribute processor {
+      type String
+      cardinality 1
+      pattern /^[a-z][a-z0-9-]*$/
+    }
+    attribute processor_method {
+      type String
+      cardinality 1
+      pattern /^[a-z][a-z0-9-]*$/
+    }
+    attribute input, Hash
+    attribute args, Hash
+
+    mapping key_value {
+      map id to: id
+      map processor to: processor
+      map method to: processor_method
+      map input to: input
+      map args to: args
+    }
+  }
+
+  class Config.Process {
+    attribute id {
+      type String
+      cardinality 1
+    }
+    attribute processor {
+      type String
+      cardinality 1
+      pattern /^[a-z][a-z0-9-]*$/
+    }
+    attribute processor_method {
+      type String
+      cardinality 1
+      pattern /^[a-z][a-z0-9-]*$/
+    }
+    attribute input, Hash
+    attribute args, Hash
+    attribute output {
+      type String
+      cardinality 1
+    }
+
+    mapping key_value {
+      map id to: id
+      map processor to: processor
+      map method to: processor_method
+      map input to: input
+      map args to: args
+      map output to: output
+    }
+  }
+
+  class Config.Profile {
+    attribute name {
+      type String
+      cardinality 1
+    }
+    attribute kind, String
+    attribute version, String
+    attribute source, String
+    attribute options, Hash
+
+    mapping key_value {
+      map name to: name
+      map kind to: kind
+      map version to: version
+      map source to: source
+      map options to: options
+    }
+  }
+
+  class Config.Redirect {
+    attribute from {
+      type String
+      cardinality 1
+    }
+    attribute to {
+      type String
+      cardinality 1
+    }
+    attribute status, Integer
+
+    mapping key_value {
+      map from to: from
+      map to to: to
+      map status to: status
+    }
+  }
+
+  class Config.Site {
+    attribute base_url, String
+    attribute base_path, String
+    attribute start_route, String
+    attribute routing_policy, Hash
+    attribute redirects {
+      type Config.Redirect
+      cardinality 0..n
+    }
+    attribute nav_override, String
+    attribute search, Hash
+    attribute feeds, Hash
+    attribute metadata, Hash
+    attribute edit_url, String
+
+    mapping key_value {
+      map base_url to: base_url
+      map base_path to: base_path
+      map start_route to: start_route
+      map routing_policy to: routing_policy
+      map redirects to: redirects
+      map nav_override to: nav_override
+      map search to: search
+      map feeds to: feeds
+      map metadata to: metadata
+      map edit_url to: edit_url
+    }
+  }
+
+  class Config.View {
+    attribute name {
+      type String
+      cardinality 1
+    }
+    attribute description, String
+    attribute query, Hash
+
+    mapping key_value {
+      map name to: name
+      map description to: description
+      map query to: query
+    }
+  }
+
+  class Projection.Compose {
+    attribute order {
+      type String
+      default = "source"
+    }
+    attribute context {
+      type Boolean
+      default = true
+    }
+    attribute include_kinds {
+      type String
+      cardinality 0..n
+      default = []
+    }
+    attribute exclude_kinds {
+      type String
+      cardinality 0..n
+      default = []
+    }
+    attribute collapse_kinds {
+      type String
+      cardinality 0..n
+      default = []
+    }
+
+    mapping key_value {
+      map order to: order
+      map context to: context
+      map include_kinds to: include_kinds
+      map exclude_kinds to: exclude_kinds
+      map collapse_kinds to: collapse_kinds
+    }
+  }
+
+  class Projection.Definition {
+    attribute schema_version {
+      type String
+      default = "1"
+    }
+    attribute name {
+      type String
+      cardinality 1
+    }
+    attribute description, String
+    attribute parameters {
+      type Projection.Parameter
+      cardinality 0..n
+      default = []
+    }
+    attribute select, Projection.Query
+    attribute compose, Projection.Compose
+    attribute derives {
+      type Projection.TransformDeclaration
+      cardinality 0..n
+      default = []
+    }
+    attribute label, Projection.ProfileBinding
+    attribute present {
+      type Projection.ProfileBinding
+      cardinality 0..n
+      default = []
+    }
+    attribute emits {
+      type Projection.Emit
+      cardinality 0..n
+      default = []
+    }
+    attribute fidelity, Projection.Fidelity
+
+    mapping key_value {
+      map schema_version to: schema_version
+      map name to: name
+      map description to: description
+      map parameters to: parameters
+      map select to: select
+      map compose to: compose
+      map derive to: derives
+      map label to: label
+      map present to: present
+      map emit to: emits
+      map fidelity to: fidelity
+    }
+  }
+
+  class Projection.Emit {
+    attribute kind, String
+    attribute layout {
+      type String
+      default = "one-entry-per-route"
+    }
+    attribute destination, String
+    attribute profile, String
+    attribute path_template {
+      type String
+      default = "{slug}.html"
+    }
+    attribute group_by, String
+
+    mapping key_value {
+      map kind to: kind
+      map layout to: layout
+      map destination to: destination
+      map profile to: profile
+      map path_template to: path_template
+      map group_by to: group_by
+    }
+  }
+
+  class Projection.Fidelity {
+    attribute preserves {
+      type String
+      cardinality 0..n
+      default = []
+    }
+    attribute allows {
+      type String
+      cardinality 0..n
+      default = []
+    }
+    attribute description, String
+
+    mapping key_value {
+      map preserves to: preserves
+      map allows to: allows
+      map description to: description
+    }
+  }
+
+  class Projection.Parameter {
+    attribute name {
+      type String
+      cardinality 1
+    }
+    attribute type, String
+    attribute default, String
+    attribute allowed_values {
+      type String
+      cardinality 0..n
+      default = []
+    }
+    attribute description, String
+
+    mapping key_value {
+      map name to: name
+      map type to: type
+      map default to: default
+      map values to: allowed_values
+      map description to: description
+    }
+  }
+
+  class Projection.Predicate {
+    attribute field, String
+    attribute operator {
+      type String
+      default = "eq"
+    }
+    attribute value, String
+    attribute values {
+      type String
+      cardinality 0..n
+      default = []
+    }
+
+    mapping key_value {
+      map field to: field
+      map operator to: operator
+      map value to: value
+      map values to: values
+    }
+  }
+
+  class Projection.ProfileBinding {
+    attribute profile, String
+    attribute kind, String
+    attribute style, String
+
+    mapping key_value {
+      map profile to: profile
+      map kind to: kind
+      map style to: style
+    }
+  }
+
+  class Projection.Query {
+    attribute kind, String
+    attribute ids {
+      type String
+      cardinality 0..n
+      default = []
+    }
+    attribute ancestor_kinds {
+      type String
+      cardinality 0..n
+      default = []
+    }
+    attribute depth, Integer
+    attribute metadata, Hash
+    attribute predicates {
+      type Projection.Predicate
+      cardinality 0..n
+      default = []
+    }
+    attribute edition, String
+    attribute locale, String
+    attribute script, String
+    attribute language, String
+    attribute stage, String
+    attribute amendment, String
+    attribute direction, String
+
+    mapping key_value {
+      map kind to: kind
+      map ids to: ids
+      map ancestor_kinds to: ancestor_kinds
+      map depth to: depth
+      map metadata to: metadata
+      map predicates to: predicates
+      map edition to: edition
+      map locale to: locale
+      map script to: script
+      map language to: language
+      map stage to: stage
+      map amendment to: amendment
+      map direction to: direction
+    }
+  }
+
+  class Projection.TransformDeclaration {
+    attribute name {
+      type String
+      cardinality 1
+    }
+    attribute parameters, Hash
+
+    mapping key_value {
+      map name to: name
+      map parameters to: parameters
+    }
+  }
+}
+
+profile mxg {
+  class Config.File {
+    role: block
+  }
+
+  projection json { target: "json" }
+  projection yaml { target: "yaml" }
+  projection jsonld { target: "jsonld" }
+  projection xml { target: "xml" }
+}
