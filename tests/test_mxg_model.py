@@ -194,6 +194,8 @@ def load_generator():
     spec = importlib.util.spec_from_file_location("generate_mxg_model", GENERATOR_PATH)
     module = importlib.util.module_from_spec(spec)
     assert spec.loader is not None
+    # Python 3.12 dataclasses resolve annotations through sys.modules.
+    sys.modules[spec.name] = module
     spec.loader.exec_module(module)
     return module
 
