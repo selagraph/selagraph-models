@@ -22,3 +22,10 @@ type: selm.rule
 name: moisture
 expression: "sample.moisture <= 15 %"
 }
+
+{
+type: selm.class
+name: Concept
+role: block
+acyclic: [broader]
+}

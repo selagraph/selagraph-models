@@ -13,7 +13,9 @@ title: 論語
 type: cham.part
 id: xue-er-1
 
-子曰學而時習之，不亦說乎。
+子曰{1}學{/1}而時習之，不亦說乎。
+
+{1|pron|學而|xué ér}
 
 {
 type: cham.annotation
@@ -30,6 +32,6 @@ overrides: #annotation-1
 {
 type: cham.registry
 id: analects-registry
-kinds: [pron, meaning, person, place, event, date, allusion]
+kinds: [pron, meaning, person, place, event, date, allusion, commentary]
 names: [孔子, 朱熹]
 }

@@ -17,8 +17,17 @@ profile, namespace `https://www.selagraph.org/ns/selm#`) and `primmel` (the
 Primmel profile, namespace `urn:primmel:vocab:`), each with its canonical LML
 `Profile` manifest.
 
-`registry/catalogue.yaml` is the R5 catalogue lock: one row per R5 row, with
-the module(s) that publish it and the root classes they declare.
+The 2027 compliance kits of [selagraph/selagraph](https://github.com/selagraph/selagraph)
+(`compliance-kits/`) contribute three domain models published outside the 27
+rows of R5: `machinery` (EU Machinery Regulation (EU) 2023/1230), `dpp` (EU
+Batteries Regulation (EU) 2023/1542 battery passport) and `cra` (EU Cyber
+Resilience Act (EU) 2024/2847). They are published as registry packages at
+`1.0.0` with the namespace `https://www.selagraph.org/ns/<module>#` and the
+kit's projection profile (`html`, `pdf`, `json`, `jsonld`).
+
+`registry/catalogue.yaml` is the catalogue lock: the 27 rows of Selagraph R5
+(`rows`) and the 2027 compliance-kit rows (`compliance_kits.rows`), with the
+module(s) that publish each row and the root classes they declare.
 `registry/transparency.yaml` is the SHA3-256 hash-chained transparency record
 of every published model version. The gates are `tests/verify_registry.py`,
 `tests/check_immutability.py` and `tools/transparency.py`; see
@@ -42,7 +51,7 @@ In this repository `<registry>` is [`registry/`](registry/):
 ```
 registry/
   index.yaml            the registry index (checksums, namespaces, roots, licence, provenance)
-  catalogue.yaml        the R5 catalogue lock (27 rows -> published modules)
+  catalogue.yaml        the catalogue lock (27 R5 rows + 3 compliance-kit rows)
   transparency.yaml     the hash-chained transparency record
   PROVENANCE.md
   iso-standard/1.0.0/model.selm
@@ -80,13 +89,17 @@ registry/
   selm/1.0/manifest.lml
   primmel/1.0/model.selm
   primmel/1.0/manifest.lml
+  machinery/1.0.0/model.selm       (2027 compliance kit)
+  dpp/1.0.0/model.selm             (2027 compliance kit)
+  cra/1.0.0/model.selm             (2027 compliance kit)
 ```
 
 `registry/index.yaml` is the registry index: for each module version it records
 the module, the version, the SHA3-256 checksum of the model file (`sha3-256:`
 and lowercase hex, the checksum the engine's lockfile uses), the path, the
 namespace IRI, a description, `root_classes`, `license`, `provenance` and,
-for a family alias, `alias_of`.
+for a family alias, `alias_of`. A compliance-kit entry also records the `kit`
+directory of `selagraph/selagraph` it was published from.
 
 A profile model entry also records a `profile` block: the profile `name`,
 `version`, `namespace` prefix, `uri`, `evaluator`, the canonical LML
@@ -172,7 +185,10 @@ use relaton from "../registry/relaton/1.0.0/model.selm"
 | language | `https://www.selagraph.org/ns/language#` | language and script codes, conversion systems, localized strings |
 | namespace | `https://www.selagraph.org/ns/namespace#` | namespaces, prefixes, terms and alignments |
 | surface | `https://www.selagraph.org/ns/surface#` | surfaces (parse/render) and data blocks |
-| selm | `https://www.selagraph.org/ns/selm#` | the Selagraph canonical LML profile: `Profile` manifest, the Selagraph authoring-lens classes (`ProfileBlock`, `Class`, `ContentModel`, `Param`, `Function`, `Config`, `ConfigOption`, `Meta`, `MetaSlot`, `Shorthand`, `SurfaceMember`) and the shared extension classes (node, slot, region, template, view, rule, assertion, surface, projection, data, security, evaluation, annotation) |
+| machinery | `https://www.selagraph.org/ns/machinery#` | 2027 compliance kit, EU Machinery Regulation (EU) 2023/1230: digital instruction sets, instruction items and technical documentation |
+| dpp | `https://www.selagraph.org/ns/dpp#` | 2027 compliance kit, EU Batteries Regulation (EU) 2023/1542: the battery passport, model and individual battery data, dismantling information |
+| cra | `https://www.selagraph.org/ns/cra#` | 2027 compliance kit, EU Cyber Resilience Act (EU) 2024/2847: user information and instructions |
+| selm | `https://www.selagraph.org/ns/selm#` | the Selagraph canonical LML profile: `Profile` manifest, the Selagraph authoring-lens classes (`ProfileBlock`, `Class` — with the `acyclic` reference-slot constraint —, `ContentModel`, `Param`, `Function`, `Config`, `ConfigOption`, `Meta`, `MetaSlot`, `Shorthand`, `SurfaceMember`) and the shared extension classes (node, slot, region, template, view, rule, assertion, surface, projection, data, security, evaluation, annotation) |
 | primmel | `urn:primmel:vocab:` | the Primmel canonical LML profile: `Profile` manifest and the Primmel executable-standard constructs (subject, requirement, limit, conformance-test, verdict, evidence, process, state-machine, form, passport) |
 
 Every model declares its namespace and prefix, its classes with their slots and
@@ -182,7 +198,10 @@ rows to its module(s) and root classes; the domains follow the specification
 rows cited there (Extension 9 for the domain models, Extension 6 for formulas
 and versions, Extension 8 for annotation, Extension 7 for security, Extension
 11 for collection, Extension 2 for surfaces, Extension 3 for fonts, Extension 1
-for namespaces).
+for namespaces). The three 2027 compliance-kit models are not R5 rows: they
+are locked in `compliance_kits.rows`, one row per kit, naming the kit in
+`selagraph/selagraph`, the instrument, the registry module and its root
+classes.
 
 ## Canonical LML profile model libraries
 
@@ -218,14 +237,28 @@ A document declares the profile namespace and requires the profile as
 `require "<profile>/<version>"`. `selm` 1.0 and `primmel` 1.0 are the profile
 contract version (`1.0`); they are not release version numbers — release
 version numbers and the upstream publication of the Primmel package are the
-owner's decision. Both packages are immutable per version: their model bytes,
-manifest bytes and checksums are pinned in `registry/index.yaml`. The registry
-model files are the authoritative canonical LML profile model definitions:
-the conformance suite mirrors the same model bytes under `models/selm/1.0/`
-and `models/primmel/1.0/`, and the Selagraph engine embeds the same models for
-its built-in `use selm` and `use primmel` modules, so the shared interchange
+owner's decision. Model bytes, manifest bytes and checksums are pinned in
+`registry/index.yaml`. `primmel` 1.0 is published as pinned and stays
+immutable per version. `selm` 1.0 is the profile contract package: while the
+contract version is `1.0`, the model is corrected in place when the Edition
+1.0 contract specifies an attribute the published model lacks (its model
+bytes and checksum follow, and the transparency record is regenerated);
+`tests/check_immutability.py` allows this only for `registry/selm/1.0`, and
+every other published version remains immutable. The registry model files are
+the authoritative canonical LML profile model definitions: the conformance
+suite mirrors the same model bytes under `models/selm/1.0/` and
+`models/primmel/1.0/`, and the Selagraph engine embeds the same models for its
+built-in `use selm` and `use primmel` modules, so the shared interchange
 fixtures (`fixtures/interchange/` in selagraph/testsuite) load against the
 same classes, fields and enums everywhere.
+
+The `selm` profile model declares the `acyclic` attribute of `Class` (Edition
+1.0; Extension 1, *Constraints*; Extension 12, *The Selagraph profile model*):
+the reference slots whose chains the class forbids to cycle. Its native
+declaration is `acyclic: [<slot>, …]` in a profile class block; a name that is
+not a slot of the class is `SG-Model-004`, and a reference chain that revisits
+a node by following an acyclic slot is `SG-Ref-002`. `tests/fixtures/selm.sel`
+fills a `selm.class` with `acyclic: [broader]`.
 
 Every model declares a document profile with projection declarations, so the
 projection matrix of a document that imports it (`selagraph matrix`) is
@@ -244,9 +277,16 @@ explicitly.
 `tests/fixtures/*.sel` are documents that import each model through the
 registry with `use <module>@<version>` and fill or validate a sample of the
 domain; `tests/fixtures/selm.sel` and `tests/fixtures/primmel.sel` are the
-examples for the two profile models. `tests/fixtures/*.lml` are canonical LML
-profile documents (the `selm`, `primmel`, `selm-extensions` and mixed-profile
-examples), mirroring the shared interchange fixtures of the conformance suite.
+examples for the two profile models. `machinery.sel`, `dpp.sel` and `cra.sel`
+exercise the 2027 compliance-kit models. `primmel.sel` fills the manifest
+(`primmel.profile`) and the preserved `primmel.subject` class: an executable
+Primmel construct (`requirement`, `limit`, `conformance-test`, …) is preserved
+and delegated with `SG-Profile-004`, so `selagraph check` reports it and exits
+non-zero by design (Extension 12). `cham.sel` declares the kinds its
+annotations use in its `cham.registry` node. `tests/fixtures/*.lml` are
+canonical LML profile documents (the `selm`, `primmel`, `selm-extensions` and
+mixed-profile examples), mirroring the shared interchange fixtures of the
+conformance suite.
 `tests/verify_registry.py` verifies:
 
 * every index entry matches the SHA3-256 checksum of its model file, and
@@ -262,10 +302,13 @@ examples), mirroring the shared interchange fixtures of the conformance suite.
   namespace, uri, evaluator and constructs agree with the reserved namespace
   table and the model's `ConstructKind` enum, and every `manifest.lml` under
   `registry/` is indexed;
-* the R5 catalogue lock (`registry/catalogue.yaml`) has all 27 rows, each row
-  names indexed module(s) and declares its root classes, every R5 root class
-  is declared, aliased or noted, and every published domain module is
-  referenced by a row;
+* the catalogue lock (`registry/catalogue.yaml`) has all 27 rows of R5 and the
+  compliance-kit rows of `compliance_kits` (3 rows; 34 published domain
+  modules in all), each row names indexed module(s) and declares its root
+  classes, every R5 root class is declared, aliased or noted, every
+  compliance row names its `kit`, `instrument` and `scope` and matches the
+  index `kit` of its module, and every published domain module is referenced
+  by a row;
 * the transparency record (`registry/transparency.yaml`) is a valid SHA3-256
   hash chain (genesis, `prev`, `record_hash`, `head`) that matches the index
   exactly;
@@ -279,7 +322,8 @@ examples), mirroring the shared interchange fixtures of the conformance suite.
   own, so its matrix may be empty); `selagraph lock` records the resolved
   version, location and checksum; the lockfile alone resolves the model
   without the registry; and a tampered model is reported as `SG-Model-002`
-  and is not loaded.
+  and is not loaded. The suite has been run against engine 0.0.21 (36
+  fixtures, 73 engine checks, 0 problems).
 
 ```sh
 pip install pyyaml
@@ -293,10 +337,14 @@ python3 tests/check_immutability.py --base origin/main
 profile manifest checks (the same implementation as the testsuite gate) and
 `tests/test_canonical_lml.py` exercises the canonical form, the profile
 manifest diagnostics (`SG-Profile-001` malformed manifest, `SG-Profile-002`
-version mismatch), the profile model packages, the R5 catalogue lock, the
-alias packages, the transparency chain and the registry integrity (including
-tamper detection). `tests/check_immutability.py` enforces the immutable
-published-version policy against the pull request base commit.
+version mismatch), the profile model packages (including the `acyclic`
+attribute of `selm::Class`), the R5 catalogue lock and the compliance-kit
+rows, the compliance-kit models, the alias packages, the transparency chain
+and the registry integrity (including tamper detection).
+`tests/check_immutability.py` enforces the immutable published-version policy
+against the pull request base commit; the `registry/selm/1.0` profile contract
+package is the one documented exception (the contract model is corrected in
+place while the contract version is 1.0, and its checksum follows).
 `tools/transparency.py` generates and verifies the transparency record and
 can verify an optional OpenSSL signature over it. Continuous integration runs
 all of these on every pull request; `.github/workflows/tag.yml` re-verifies a
@@ -306,10 +354,12 @@ all of these on every pull request; `.github/workflows/tag.yml` re-verifies a
 
 See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the contribution process and
 [`RELEASING.md`](RELEASING.md) for the immutable-version and tag-release
-policy. In short: never edit a published version; add
+policy. In short: never edit a published version (the `selm` 1.0 profile
+contract model is the one documented contract correction); add
 `<module>/<version>/model.selm`, a fixture under `tests/fixtures/`, the index
 entry with checksum/licence/provenance/root classes, the R5 catalogue row if
-it is a domain model, and regenerate `registry/transparency.yaml`.
+it is an R5 domain model or a `compliance_kits.rows` row if it is a
+compliance-kit model, and regenerate `registry/transparency.yaml`.
 
 The conformance suite ([selagraph/testsuite](https://github.com/selagraph/testsuite))
 mirrors this registry under `models/` and carries conformance cases that

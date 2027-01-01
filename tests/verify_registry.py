@@ -12,13 +12,19 @@ Checks that:
    instance with name, version, namespace, uri, evaluator and constructs —
    whose checksum, reserved namespace, constructs and evaluator agree with the
    canonical LML model file;
-3. every fixture under `tests/fixtures/` that is a Selagraph document imports
+3. the R5 catalogue lock (`registry/catalogue.yaml`) has all 27 rows of R5 and
+   the compliance-kit rows of `compliance_kits`; every row names indexed
+   modules and declared root classes, and every published domain module is
+   referenced by a row;
+4. the transparency record (`registry/transparency.yaml`) is a valid SHA3-256
+   hash chain that matches the index exactly;
+5. every fixture under `tests/fixtures/` that is a Selagraph document imports
    a model through the registry (`use <module>@<version>`), and the module
    version is indexed; every canonical LML document (`.lml`) under
    `tests/fixtures/` is a fixed point of the canonical form, requires the
    profile it declares and uses only classes and attributes its required
    profile models declare;
-4. when a `selagraph` engine binary is available (`--cli <path>`,
+6. when a `selagraph` engine binary is available (`--cli <path>`,
    `SELAGRAPH_BIN`, or `selagraph` on PATH): `selagraph check` accepts each
    fixture with `SELAGRAPH_REGISTRY` pointing at `registry/`, `selagraph lock`
    records the resolved version, location and checksum, the lockfile alone
@@ -308,8 +314,20 @@ def verify_model_entry(entry: dict, problems: list[str], entries: dict[str, dict
     model_declarations(entry, problems)
 
 
+def _domain_entry(entries: dict[str, dict], module: str) -> dict | None:
+    """The indexed domain entry (not a profile model) of a module."""
+    return next(
+        (
+            candidate
+            for candidate in entries.values()
+            if candidate.get("module") == module and "profile" not in candidate
+        ),
+        None,
+    )
+
+
 def verify_catalogue(entries: dict[str, dict], problems: list[str]) -> int:
-    """Verify the R5 catalogue lock against the registry."""
+    """Verify the R5 catalogue lock and the compliance-kit rows."""
     label = "registry/catalogue.yaml"
     if not CATALOGUE.is_file():
         problems.append(f"{label}: the R5 catalogue lock is missing")
@@ -341,14 +359,7 @@ def verify_catalogue(entries: dict[str, dict], problems: list[str]) -> int:
         declared: set[str] = set()
         for module in modules:
             referenced_modules.add(module)
-            entry = next(
-                (
-                    candidate
-                    for key, candidate in entries.items()
-                    if candidate.get("module") == module and "profile" not in candidate
-                ),
-                None,
-            )
+            entry = _domain_entry(entries, module)
             if entry is None:
                 problems.append(
                     f"{label}: row {row_id!r} names unindexed module {module!r}"
@@ -377,6 +388,64 @@ def verify_catalogue(entries: dict[str, dict], problems: list[str]) -> int:
             problems.append(
                 f"{label}: row {row_id!r} R5 root class {root_class!r} is not declared, aliased or noted"
             )
+    # The 2027 compliance-kit models are domain models published outside the
+    # 27 rows of R5: each row names the kit in selagraph/selagraph, its
+    # registry module and the root classes the published model declares.
+    compliance = data.get("compliance_kits")
+    if not isinstance(compliance, dict):
+        problems.append(
+            f"{label}: expected a `compliance_kits` mapping with the compliance-kit rows"
+        )
+    else:
+        if not isinstance(compliance.get("source"), str) or not compliance["source"]:
+            problems.append(f"{label}: `compliance_kits` names no source")
+        kit_rows = compliance.get("rows")
+        if not isinstance(kit_rows, list) or not kit_rows:
+            problems.append(f"{label}: expected a non-empty `compliance_kits.rows` list")
+        else:
+            for row in kit_rows:
+                row_id = row.get("id", "")
+                if row_id in seen_rows:
+                    problems.append(f"{label}: duplicate row id {row_id!r}")
+                seen_rows.add(row_id)
+                for field in ("kit", "instrument", "scope"):
+                    if not isinstance(row.get(field), str) or not row[field]:
+                        problems.append(
+                            f"{label}: compliance row {row_id!r} has no `{field}`"
+                        )
+                modules = row.get("modules")
+                if not isinstance(modules, list) or not modules:
+                    problems.append(
+                        f"{label}: compliance row {row_id!r} has no published module"
+                    )
+                    continue
+                declared = set()
+                for module in modules:
+                    referenced_modules.add(module)
+                    entry = _domain_entry(entries, module)
+                    if entry is None:
+                        problems.append(
+                            f"{label}: compliance row {row_id!r} names unindexed module {module!r}"
+                        )
+                        continue
+                    if entry.get("kit") != row.get("kit"):
+                        problems.append(
+                            f"{label}: compliance row {row_id!r} kit {row.get('kit')!r} does not match index entry `{module}` kit {entry.get('kit')!r}"
+                        )
+                    inspected = model_declarations(entry, problems)
+                    if inspected:
+                        declared |= inspected["classes"]
+                roots = row.get("root_classes")
+                if not isinstance(roots, list) or not roots:
+                    problems.append(
+                        f"{label}: compliance row {row_id!r} names no root classes"
+                    )
+                    roots = []
+                for class_name in roots:
+                    if class_name not in declared:
+                        problems.append(
+                            f"{label}: compliance row {row_id!r} lists root class {class_name!r}, no module declares it"
+                        )
     domain_modules = {
         entry["module"]
         for entry in entries.values()
@@ -384,7 +453,7 @@ def verify_catalogue(entries: dict[str, dict], problems: list[str]) -> int:
     }
     for module in sorted(domain_modules - referenced_modules):
         problems.append(
-            f"{label}: registry module {module!r} is not referenced by any R5 row"
+            f"{label}: registry module {module!r} is not referenced by any catalogue row"
         )
     return len(rows)
 
@@ -754,9 +823,14 @@ def main() -> int:
     if cli is None:
         print("note: no selagraph CLI found; only the registry index and fixtures were checked")
     profile_entries = sum(1 for entry in entries.values() if "profile" in entry)
+    catalogue_data = yaml.safe_load(CATALOGUE.read_text()) if CATALOGUE.is_file() else {}
+    compliance_rows = len(
+        ((catalogue_data or {}).get("compliance_kits") or {}).get("rows") or []
+    )
     print(
         f"{len(entries)} registry entries ({profile_entries} profile models), "
-        f"{catalogue_rows} R5 catalogue rows, {transparency_records} transparency records, "
+        f"{catalogue_rows} R5 catalogue rows, {compliance_rows} compliance-kit rows, "
+        f"{transparency_records} transparency records, "
         f"{len(list(FIXTURES.glob('*.sel')))} fixtures, {canonical_documents} canonical LML documents, "
         f"{engine_checks} engine checks, {len(problems)} problems"
     )

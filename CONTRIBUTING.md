@@ -13,7 +13,12 @@ gates.
   fields of its `registry/index.yaml` entry (module, version, checksum, path,
   namespace). To change a model, publish a new version directory (normally a
   new `1.x.y` for a domain model) and a new index entry. Description, licence,
-  provenance, root classes and other additive metadata may be corrected.
+  provenance, root classes and other additive metadata may be corrected. The
+  one exception is the `registry/selm/1.0` profile contract package: while the
+  interchange contract version is `1.0`, the Selagraph-owned profile model may
+  be corrected in place when the contract specifies an attribute the published
+  model lacks (its checksum, index entry and transparency record follow);
+  `tests/check_immutability.py` allows only that package.
 - **No side effects.** This is a data repository: the registry does not write
   to itself at runtime. Every generated file is checked in and verified by CI.
 - **Licence and provenance.** Every entry carries `license` and `provenance`.
@@ -26,7 +31,11 @@ gates.
   never diverges from the canonical model.
 - **R5 is the catalogue.** Every row of Selagraph R5 has a row in
   `registry/catalogue.yaml` naming the registry module(s) that publish it and
-  the root classes they declare. A new catalogue model adds its row there.
+  the root classes they declare. A new catalogue model adds its row there. A
+  domain model published outside R5 — the 2027 compliance-kit models
+  (`machinery`, `dpp`, `cra`) — adds a row to `compliance_kits.rows` naming
+  its `kit`, `instrument`, `scope`, module(s) and root classes, and its index
+  entry carries the same `kit`.
 - No commit trailers or co-author attribution; conventional commit messages.
 
 ## Adding or changing a model
@@ -44,9 +53,10 @@ gates.
 3. Add the entry to `registry/index.yaml` with `module`, `version`,
    `checksum` (`sha3-256:<hex>` of the final `model.selm` bytes), `path`,
    `namespace`, `description`, `root_classes`, `license`, `provenance`, and
-   `alias_of` when it is a family alias. Add or update its row in
-   `registry/catalogue.yaml` (root-class aliases or notes when an R5 root name
-   maps to a differently named class).
+   `alias_of` when it is a family alias (and `kit` for a compliance-kit
+   model). Add or update its row in `registry/catalogue.yaml` (root-class
+   aliases or notes when an R5 root name maps to a differently named class;
+   a `compliance_kits.rows` row for a model published outside R5).
 4. Regenerate the transparency record:
 
    ```sh
@@ -70,9 +80,10 @@ gates.
    ```
 
    `verify_registry.py` checks the checksums, the `.selm` declarations, the
-   root classes, the aliases, the R5 catalogue lock, the transparency chain,
-   the fixtures and (with the CLI) the registry resolution, lockfile, tamper
-   detection (`SG-Model-002`) and projection matrix of every fixture.
+   root classes, the aliases, the R5 catalogue lock and the compliance-kit
+   rows, the transparency chain, the fixtures and (with the CLI) the registry
+   resolution, lockfile, tamper detection (`SG-Model-002`) and projection
+   matrix of every fixture.
 
 ## Adding a canonical LML profile model package
 
@@ -82,7 +93,10 @@ extension blocks), carry `manifest.lml` (a canonical LML `<prefix>::Profile`
 instance) and a `profile` block in the index entry with `license`,
 `provenance`, `manifest`, `checksum` and `constructs`. The profile contract
 version (`1.0`) is fixed by the interchange contract; release version numbers
-are the owner's decision.
+are the owner's decision. While the contract version is `1.0`, the
+Selagraph-owned `registry/selm/1.0` model is corrected in place when the
+contract specifies an attribute it lacks (as for `selm::Class.acyclic`); the
+external `primmel` package is pinned as published.
 
 ## Registry contribution terms
 

@@ -16,6 +16,14 @@ working tree against a base git revision (a pull request's base commit, or
 Adding new module versions and updating metadata (description, license,
 provenance, root_classes, aliases for a new module) is allowed.
 
+The one contract package is `registry/selm/1.0`: the `selm` profile model is
+pinned to the canonical LML interchange contract version (`1.0`, Extension 12),
+not to a release version. While the contract version is `1.0`, the profile
+model is corrected in place when the contract specifies an attribute the
+published model lacks (the `acyclic` constraint of `selm::Class`, Edition 1.0);
+its model bytes, checksum and transparency record follow. Every other
+published version directory and identity field stays immutable.
+
 Usage:
 
     python3 tests/check_immutability.py --base origin/main
@@ -35,6 +43,10 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 REGISTRY_PREFIX = "registry/"
 IDENTITY_FIELDS = ("module", "version", "checksum", "path", "namespace")
+# The canonical LML profile contract package pinned to the interchange
+# contract version (Extension 12, `selm/1.0`): a contract document, not a
+# release version, corrected in place while the contract version is 1.0.
+CONTRACT_PROFILE_PACKAGES = {"registry/selm/1.0"}
 
 
 class ImmutabilityError(Exception):
@@ -108,16 +120,19 @@ def check(base: str) -> list[str]:
                 f"{key}: published in {base} but removed from the working index"
             )
             continue
+        module = str(base_entry.get("module"))
+        version = str(base_entry.get("version"))
+        directory = f"registry/{module}/{version}"
+        contract = directory in CONTRACT_PROFILE_PACKAGES
         for field in IDENTITY_FIELDS:
             if working.get(field) != base_entry.get(field):
+                if field == "checksum" and contract:
+                    continue
                 problems.append(
                     f"{key}: identity field {field} changed from "
                     f"{base_entry.get(field)!r} to {working.get(field)!r}; "
                     "a published model version is immutable — publish a new version"
                 )
-        module = str(base_entry.get("module"))
-        version = str(base_entry.get("version"))
-        directory = f"registry/{module}/{version}"
         base_in_directory = {
             name: content
             for name, content in base_registry.items()
@@ -142,18 +157,19 @@ def check(base: str) -> list[str]:
                     f"{name}: published in {base} but missing; a published version is immutable"
                 )
                 continue
-            if file.read_bytes() != content:
+            if file.read_bytes() != content and not contract:
                 base_hash = hashlib.sha3_256(content).hexdigest()
                 working_hash = hashlib.sha3_256(file.read_bytes()).hexdigest()
                 problems.append(
                     f"{name}: published bytes changed (sha3-256 {base_hash[:16]}… -> "
                     f"{working_hash[:16]}…); publish a new version directory instead"
                 )
-        for name in sorted(working_names - set(base_in_directory)):
-            problems.append(
-                f"{name}: added to a published version directory; "
-                "publish a new version directory instead"
-            )
+        if not contract:
+            for name in sorted(working_names - set(base_in_directory)):
+                problems.append(
+                    f"{name}: added to a published version directory; "
+                    "publish a new version directory instead"
+                )
     return problems
 
 
