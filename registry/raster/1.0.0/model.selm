@@ -1,0 +1,40 @@
+lml "1.0"
+
+namespace raster {
+  prefix raster
+  uri "https://www.selagraph.org/ns/raster#"
+}
+
+models Raster {
+  class Image {
+    attribute source, String
+    attribute encoding, RasterFormat
+    attribute width, String
+    attribute height, String
+    attribute dpi, String
+    attribute alt, String
+    attribute "colour-space", String
+    attribute animated, Boolean
+  }
+
+  enum RasterFormat {
+    value png
+    value apng
+    value mng
+    value jng
+    value jpeg
+    value gif
+  }
+}
+
+profile raster {
+  class Image {
+    role: block
+  }
+
+  projection png { target: "png" }
+  projection apng { target: "apng" }
+  projection mng { target: "mng" }
+  projection jng { target: "jng" }
+  projection json { target: "json" }
+}

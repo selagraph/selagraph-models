@@ -1,0 +1,57 @@
+lml "1.0"
+
+namespace requirement {
+  prefix requirement
+  uri "https://www.selagraph.org/ns/requirement#"
+}
+
+models Requirement {
+  class Requirement {
+    attribute obligation, Obligation { cardinality 1 }
+    attribute title, String
+    attribute statement, String
+    attribute verification, Verification
+    attribute notes, String
+
+    mapping key_value {
+      map requirementStatement to: statement
+      map requirementObligation to: obligation
+    }
+  }
+
+  class Verification {
+    attribute method, VerificationMethod
+    attribute criteria, String
+    attribute description, String
+  }
+
+  class ConformanceTest {
+    attribute verifies, String
+    attribute method, VerificationMethod
+    attribute statement, String
+    attribute description, String
+  }
+
+  enum Obligation {
+    value normative
+    value informative
+    value recommended
+  }
+
+  enum VerificationMethod {
+    value inspection
+    value analysis
+    value demonstration
+    value test
+  }
+}
+
+profile requirement {
+  class Requirement {
+    role: block
+  }
+
+  projection html { target: "html" }
+  projection json { target: "json" }
+  projection text { target: "text" }
+}

@@ -1,0 +1,42 @@
+lml "1.0"
+
+namespace date {
+  prefix date
+  uri "https://www.selagraph.org/ns/date#"
+}
+
+models Date {
+  class Date {
+    attribute value, String { cardinality 1 }
+    attribute year, String
+    attribute month, String
+    attribute day, String
+    attribute precision, DatePrecision
+    attribute calendar, String
+    attribute interval, String
+    attribute timezone, String
+  }
+
+  class Han {
+    attribute era, String
+    attribute year, String
+    attribute month, String
+    attribute day, String
+    attribute date, String
+  }
+
+  enum DatePrecision {
+    value year
+    value month
+    value day
+    value time
+    value datetime
+  }
+}
+
+profile date {
+  projection html { target: "html" }
+  projection json { target: "json" }
+  projection text { target: "text" }
+  projection xml { target: "xml" }
+}

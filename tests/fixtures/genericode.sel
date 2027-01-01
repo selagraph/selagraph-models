@@ -1,0 +1,13 @@
+use genericode@1.0.0
+
+{
+type: genericode.code-list
+id: rice-defect
+title: Defects of rice
+
+{
+type: genericode.entry
+code: "1.0"
+description: "Extraneous matter: organic"
+}
+}

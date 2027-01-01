@@ -1,0 +1,57 @@
+lml "1.0"
+
+namespace vector {
+  prefix vector
+  uri "https://www.selagraph.org/ns/vector#"
+}
+
+models Vector {
+  class Graphic {
+    attribute surface, VectorSurface
+    attribute width, String
+    attribute height, String
+    attribute "view-box", String
+    attribute shapes, Shape
+    attribute paths, Path
+    attribute title, String
+  }
+
+  class Shape {
+    attribute kind, String
+    attribute points, String
+    attribute fill, String
+    attribute stroke, String
+    attribute transform, String
+  }
+
+  class Path {
+    attribute d, String
+    attribute commands, String
+    attribute fill, String
+    attribute stroke, String
+    attribute transform, String
+  }
+
+  enum VectorSurface {
+    value ekm
+    value svg
+    value cgm
+    value emf
+    value wmf
+    value postscript
+  }
+}
+
+profile vector {
+  class Graphic {
+    role: block
+  }
+
+  projection svg { target: "svg" }
+  projection pdf { target: "pdf" }
+  projection cgm { target: "cgm" }
+  projection emf { target: "emf" }
+  projection wmf { target: "wmf" }
+  projection postscript { target: "postscript" }
+  projection json { target: "json" }
+}

@@ -1,0 +1,69 @@
+lml "1.0"
+
+namespace chem {
+  prefix chem
+  uri "https://www.selagraph.org/ns/chem#"
+}
+
+models Chem {
+  class Substance {
+    attribute surface, ChemSurface
+    attribute identity, String
+    attribute name, String
+    attribute formula, Formula
+    attribute "mol-weight", String
+    attribute composition, String
+    attribute reaction, Reaction
+
+    mapping key_value {
+      map substanceIdentity to: identity
+      map substanceFormula to: formula
+    }
+  }
+
+  class Formula {
+    attribute text, String { cardinality 1 }
+    attribute formula, String
+    attribute count, String
+    attribute charge, String
+    attribute isotopes, String
+  }
+
+  class Reaction {
+    attribute equation, String
+    attribute reactants, Substance
+    attribute products, Substance
+    attribute conditions, String
+    attribute identity, String
+  }
+
+  enum ChemSurface {
+    value asciichem
+    value chemicalml
+    value chemomer
+  }
+
+  enum ChemTarget {
+    value svg
+    value mathml
+    value html
+    value latex
+    value cml
+    value inchi
+  }
+}
+
+profile chem {
+  class Substance {
+    role: block
+  }
+
+  projection svg { target: "svg" }
+  projection mathml { target: "mathml" }
+  projection html { target: "html" }
+  projection latex { target: "latex" }
+  projection cml { target: "cml" }
+  projection inchi { target: "inchi" }
+  projection json { target: "json" }
+  projection text { target: "text" }
+}

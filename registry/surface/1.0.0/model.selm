@@ -1,0 +1,50 @@
+lml "1.0"
+
+namespace surface {
+  prefix surface
+  uri "https://www.selagraph.org/ns/surface#"
+}
+
+models Surface {
+  class Surface {
+    attribute name, String { cardinality 1 }
+    attribute type, String
+    attribute parse, String
+    attribute render, String
+    attribute options, String
+    attribute format, String
+    attribute "round-trip", Boolean
+
+    mapping key_value {
+      map surfaceName to: name
+      map surfaceType to: type
+    }
+  }
+
+  class DataBlock {
+    attribute format, String
+    attribute schema, String
+    attribute source, String
+    attribute data, String
+    attribute locale, String
+    attribute mappings, String
+  }
+
+  enum DataFormat {
+    value json
+    value yaml
+    value lml
+    value toml
+    value xml
+    value csv
+    value table
+  }
+}
+
+profile surface {
+  projection html { target: "html" }
+  projection json { target: "json" }
+  projection yaml { target: "yaml" }
+  projection xml { target: "xml" }
+  projection text { target: "text" }
+}

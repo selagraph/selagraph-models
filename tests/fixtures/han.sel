@@ -1,0 +1,10 @@
+use han@1.0.0
+
+{
+type: han.han-date
+era: Heisei
+year: 1
+month: 1
+day: 8
+date: 1989-01-08
+}

@@ -1,0 +1,97 @@
+lml "1.0"
+
+namespace annotation {
+  prefix annotation
+  uri "https://www.selagraph.org/ns/annotation#"
+}
+
+models Annotation {
+  class Annotation {
+    attribute target, String
+    attribute kind, String
+    attribute nature, Nature
+    attribute layer, Layer
+    attribute text, String
+    attribute marker, String
+    attribute overrides, String
+    attribute witnesses, String
+    attribute section, String
+
+    mapping key_value {
+      map annotationTarget to: target
+      map annotationKind to: kind
+      map annotationLayer to: layer
+    }
+  }
+
+  class Text {
+    attribute locale, String
+    attribute blocks, TextBlock
+    attribute content, String
+  }
+
+  class TextBlock {
+    attribute text, String
+    attribute markers, Marker
+    attribute entries, Entry
+  }
+
+  class Marker {
+    attribute text, String
+    attribute target, String
+    attribute span, String
+    attribute kind, String
+  }
+
+  class Entry {
+    attribute target, String
+    attribute kind, String
+    attribute params, String
+    attribute values, String
+    attribute layer, Layer
+    attribute nature, Nature
+    attribute text, String
+  }
+
+  class Registry {
+    attribute kinds, String
+    attribute names, String
+    attribute natures, String
+    attribute layers, String
+    attribute entities, String
+  }
+
+  class Hierarchy {
+    attribute levels, String
+    attribute root, String
+    attribute path, String
+  }
+
+  class Section {
+    attribute title, String
+    attribute nature, Nature
+    attribute layer, Layer
+    attribute blocks, TextBlock
+  }
+
+  enum Nature {
+    value commentary
+    value textual
+    value translation
+    value reference
+  }
+
+  enum Layer {
+    value author
+    value commentator
+    value editor
+    value redactor
+  }
+}
+
+profile annotation {
+  projection html { target: "html" }
+  projection json { target: "json" }
+  projection jsonld { target: "jsonld" }
+  projection text { target: "text" }
+}

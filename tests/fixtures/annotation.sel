@@ -1,0 +1,12 @@
+use annotation@1.0.0
+
+{
+type: annotation.text
+{
+type: annotation.text-block
+text: "子曰學而時習之"
+
+{ type: annotation.marker, id: m1 | 學 }
+{ type: annotation.entry, target: #m1, kind: pron | xué ér }
+}
+}

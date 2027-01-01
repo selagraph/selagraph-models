@@ -1,0 +1,15 @@
+use surface@1.0.0
+
+{
+type: surface.surface
+name: asciimath
+type: math.formula
+parse: asciimath-parse
+render: asciimath-render
+}
+
+{
+type: surface.data-block
+format: yaml
+source: limits.yaml
+}

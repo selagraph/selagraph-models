@@ -51,13 +51,342 @@ import canonical_lml  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 REGISTRY = ROOT / "registry"
 INDEX = REGISTRY / "index.yaml"
+CATALOGUE = REGISTRY / "catalogue.yaml"
+TRANSPARENCY = REGISTRY / "transparency.yaml"
 FIXTURES = ROOT / "tests" / "fixtures"
 
 USE_PATTERN = re.compile(r"^use\s+([A-Za-z0-9_.-]+)@([0-9][A-Za-z0-9_.-]*)\b", re.MULTILINE)
+MODULE_PATTERN = re.compile(r"^[a-z][a-z0-9-]*$")
+VERSION_PATTERN = re.compile(r"^[0-9]+\.[0-9]+(\.[0-9]+)?$")
+NAMESPACE_PATTERN = re.compile(r"^https?://[^\s]+#$")
+
+
+class ModelParseError(Exception):
+    """A `.selm` model file could not be inspected."""
+
+
+def inspect_selm(text: str) -> dict:
+    """Inspect a Selagraph `.selm` model file.
+
+    The `.selm` surface is LML plus the Selagraph model extension: a namespace
+    block, a `models` block with classes and enums, and a `profile` block with
+    projection declarations. The canonical LML parser of the profiles does not
+    accept the extension blocks, so this lightweight inspector reads the
+    declarations the registry validates: namespace prefix and URI, model name,
+    class names, enum names and projection names.
+    """
+    namespace_prefix = None
+    namespace_uri = None
+    model_name = None
+    classes: set[str] = set()
+    enums: set[str] = set()
+    projections: set[str] = set()
+    depth = 0
+    section: str | None = None
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line or line.startswith("//"):
+            continue
+        if depth == 0:
+            section = None
+            if line.startswith("namespace "):
+                section = "namespace"
+            elif line.startswith("models "):
+                section = "models"
+                match = re.match(r"^models\s+([A-Za-z0-9_.-]+)", line)
+                if match:
+                    model_name = match.group(1)
+            elif line.startswith("profile "):
+                section = "profile"
+            elif line.startswith("region "):
+                section = "region"
+            elif line in ("lml \"1.0\"", 'lml "1.0"'):
+                section = None
+        if section == "namespace":
+            match = re.match(r"^prefix\s+([A-Za-z0-9_.-]+)", line)
+            if match:
+                namespace_prefix = match.group(1)
+            match = re.match(r'^uri\s+"([^"]+)"', line)
+            if match:
+                namespace_uri = match.group(1)
+        elif section == "models":
+            match = re.match(r"^class\s+([A-Za-z0-9_.-]+)", line)
+            if match:
+                classes.add(match.group(1))
+            match = re.match(r"^enum\s+([A-Za-z0-9_.-]+)", line)
+            if match:
+                enums.add(match.group(1))
+        elif section == "profile":
+            match = re.match(r"^projection\s+([A-Za-z0-9_.-]+)", line)
+            if match:
+                projections.add(match.group(1))
+        depth += line.count("{") - line.count("}")
+        if depth < 0:
+            raise ModelParseError(f"unbalanced closing brace in model file")
+        if depth == 0:
+            section = None
+    if depth != 0:
+        raise ModelParseError("unbalanced braces in model file")
+    if not namespace_prefix or not namespace_uri:
+        raise ModelParseError("model file declares no namespace prefix and uri")
+    if not model_name:
+        raise ModelParseError("model file declares no models block")
+    if not classes:
+        raise ModelParseError("model file declares no classes")
+    return {
+        "namespace_prefix": namespace_prefix,
+        "namespace_uri": namespace_uri,
+        "model": model_name,
+        "classes": classes,
+        "enums": enums,
+        "projections": projections,
+    }
 
 
 def checksum(path: Path) -> str:
     return "sha3-256:" + hashlib.sha3_256(path.read_bytes()).hexdigest()
+
+
+def canonical_record(fields: dict) -> str:
+    """The canonical JSON text hashed by the transparency chain."""
+    return json.dumps(fields, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+
+
+def transparency_record_hash(record: dict) -> str:
+    fields = {
+        key: record[key]
+        for key in ("seq", "module", "version", "checksum", "path", "prev")
+    }
+    return "sha3-256:" + hashlib.sha3_256(canonical_record(fields).encode()).hexdigest()
+
+
+def verify_transparency(entries: dict[str, dict], problems: list[str]) -> int:
+    """Verify the transparency record: a SHA3-256 hash chain over the index.
+
+    The record is the append-only ledger of published model versions: each
+    record names a module version, its checksum and path, and the hash of the
+    previous record; its own hash covers those fields. The chain must match
+    `registry/index.yaml` exactly; a tampered or stale record fails.
+    """
+    label = "registry/transparency.yaml"
+    if not TRANSPARENCY.is_file():
+        problems.append(f"{label}: the transparency record is missing")
+        return 0
+    data = yaml.safe_load(TRANSPARENCY.read_text()) or {}
+    if data.get("schema") != 1:
+        problems.append(f"{label}: expected `schema: 1`")
+    if data.get("hash") != "sha3-256":
+        problems.append(f"{label}: expected `hash: sha3-256`")
+    records = data.get("entries")
+    if not isinstance(records, list) or not records:
+        problems.append(f"{label}: expected a non-empty `entries` list")
+        return 0
+    genesis = data.get("genesis")
+    if not isinstance(genesis, str) or not re.fullmatch(r"sha3-256:[0-9a-f]{64}", genesis):
+        problems.append(f"{label}: `genesis` is not a sha3-256 digest")
+        genesis = None
+    previous = genesis
+    indexed = list(entries.values())
+    if len(records) != len(indexed):
+        problems.append(
+            f"{label}: {len(records)} records for {len(indexed)} indexed model versions"
+        )
+    for position, record in enumerate(records, 1):
+        if not isinstance(record, dict):
+            problems.append(f"{label}: record {position} is not a mapping")
+            continue
+        fields = ("seq", "module", "version", "checksum", "path", "prev", "record_hash")
+        missing = [field for field in fields if field not in record]
+        if missing:
+            problems.append(
+                f"{label}: record {position} is missing {', '.join(missing)}"
+            )
+            continue
+        if record["seq"] != position:
+            problems.append(
+                f"{label}: record seq {record['seq']!r} is not {position}"
+            )
+        if previous is not None and record["prev"] != previous:
+            problems.append(
+                f"{label}: record {position} prev {record['prev']!r} is not the previous hash {previous!r}"
+            )
+        expected_hash = transparency_record_hash(record)
+        if record["record_hash"] != expected_hash:
+            problems.append(
+                f"{label}: record {position} hash {record['record_hash']!r} is not {expected_hash!r}"
+            )
+        previous = record["record_hash"]
+        index_entry = entries.get(f"{record['module']}@{record['version']}")
+        if index_entry is None:
+            problems.append(
+                f"{label}: record {position} names unindexed `{record['module']}@{record['version']}`"
+            )
+            continue
+        for field in ("module", "version", "checksum", "path"):
+            if record[field] != index_entry.get(field):
+                problems.append(
+                    f"{label}: record {position} {field} {record[field]!r} does not match index {index_entry.get(field)!r}"
+                )
+    if data.get("head") != previous:
+        problems.append(
+            f"{label}: head {data.get('head')!r} is not the last record hash {previous!r}"
+        )
+    return len(records)
+
+
+def model_declarations(entry: dict, problems: list[str]) -> dict | None:
+    """Inspect a domain model's `.selm` file and check its index metadata."""
+    module = entry.get("module", "")
+    version = entry.get("version", "")
+    key = f"{module}@{version}"
+    label = f"registry/index.yaml: `{key}`"
+    path = ROOT / entry.get("path", "")
+    try:
+        inspected = inspect_selm(path.read_text())
+    except (OSError, ModelParseError) as error:
+        problems.append(f"{label} model file does not parse as a Selagraph model: {error}")
+        return None
+    if inspected["namespace_uri"] != entry.get("namespace"):
+        problems.append(
+            f"{label} model namespace {inspected['namespace_uri']!r} does not match entry namespace {entry.get('namespace')!r}"
+        )
+    declared = inspected["classes"]
+    for root_class in entry.get("root_classes", []):
+        if root_class not in declared:
+            problems.append(
+                f"{label} names root class {root_class!r}, which the model does not declare"
+            )
+    if not inspected["projections"]:
+        problems.append(f"{label} declares no projection in its profile block")
+    return inspected
+
+
+def verify_model_entry(entry: dict, problems: list[str], entries: dict[str, dict]) -> None:
+    """Validate one domain model entry (not a canonical LML profile entry)."""
+    module = entry.get("module", "")
+    version = entry.get("version", "")
+    key = f"{module}@{version}"
+    label = f"registry/index.yaml: `{key}`"
+    for field in ("module", "version", "namespace", "description", "path", "license", "provenance"):
+        if not isinstance(entry.get(field), str) or not entry[field]:
+            problems.append(f"{label} has no `{field}`")
+    if not MODULE_PATTERN.match(str(module)):
+        problems.append(f"{label} module name {module!r} is not lowercase kebab-case")
+    if not VERSION_PATTERN.match(str(version)):
+        problems.append(f"{label} version {version!r} is not a numeric version")
+    namespace = entry.get("namespace")
+    if not isinstance(namespace, str) or not NAMESPACE_PATTERN.match(namespace):
+        problems.append(f"{label} namespace {namespace!r} is not an IRI ending in #")
+    roots = entry.get("root_classes")
+    if not isinstance(roots, list) or not roots or not all(
+        isinstance(item, str) and item for item in roots
+    ):
+        problems.append(f"{label} has no `root_classes` list")
+    alias_of = entry.get("alias_of")
+    if alias_of is not None:
+        target = entries.get(f"{alias_of}@{version}")
+        if target is None:
+            problems.append(f"{label} aliases {alias_of!r}, which is not indexed at {version}")
+        else:
+            if target.get("alias_of"):
+                problems.append(f"{label} aliases another alias {alias_of!r}")
+            if target.get("checksum") != entry.get("checksum"):
+                problems.append(
+                    f"{label} alias checksum differs from {alias_of}@{version}"
+                )
+            target_path = ROOT / target.get("path", "")
+            path = ROOT / entry.get("path", "")
+            if target_path.is_file() and path.is_file() and target_path.read_bytes() != path.read_bytes():
+                problems.append(
+                    f"{label} alias bytes differ from {alias_of}@{version}"
+                )
+            if target.get("namespace") != entry.get("namespace"):
+                problems.append(
+                    f"{label} alias namespace differs from {alias_of}@{version}"
+                )
+        return
+    model_declarations(entry, problems)
+
+
+def verify_catalogue(entries: dict[str, dict], problems: list[str]) -> int:
+    """Verify the R5 catalogue lock against the registry."""
+    label = "registry/catalogue.yaml"
+    if not CATALOGUE.is_file():
+        problems.append(f"{label}: the R5 catalogue lock is missing")
+        return 0
+    data = yaml.safe_load(CATALOGUE.read_text()) or {}
+    if data.get("catalogue") != "selagraph-r5":
+        problems.append(f"{label}: expected `catalogue: selagraph-r5`")
+    rows = data.get("rows")
+    if not isinstance(rows, list) or not rows:
+        problems.append(f"{label}: expected a non-empty `rows` list")
+        return 0
+    if len(rows) != 27:
+        problems.append(f"{label}: {len(rows)} rows for the 27 rows of R5")
+    seen_rows: set[str] = set()
+    referenced_modules: set[str] = set()
+    for row in rows:
+        row_id = row.get("id", "")
+        if row_id in seen_rows:
+            problems.append(f"{label}: duplicate row id {row_id!r}")
+        seen_rows.add(row_id)
+        if not isinstance(row.get("r5_models"), str) or not row["r5_models"]:
+            problems.append(f"{label}: row {row_id!r} names no R5 model")
+        if not isinstance(row.get("r5_root_classes"), list) or not row["r5_root_classes"]:
+            problems.append(f"{label}: row {row_id!r} names no R5 root classes")
+        modules = row.get("modules")
+        if not isinstance(modules, list) or not modules:
+            problems.append(f"{label}: row {row_id!r} has no published module")
+            continue
+        declared: set[str] = set()
+        for module in modules:
+            referenced_modules.add(module)
+            entry = next(
+                (
+                    candidate
+                    for key, candidate in entries.items()
+                    if candidate.get("module") == module and "profile" not in candidate
+                ),
+                None,
+            )
+            if entry is None:
+                problems.append(
+                    f"{label}: row {row_id!r} names unindexed module {module!r}"
+                )
+                continue
+            inspected = model_declarations(entry, problems)
+            if inspected:
+                declared |= inspected["classes"]
+        listed = row.get("declared_root_classes", [])
+        if not isinstance(listed, list):
+            problems.append(f"{label}: row {row_id!r} `declared_root_classes` is not a list")
+            listed = []
+        for class_name in listed:
+            if class_name not in declared:
+                problems.append(
+                    f"{label}: row {row_id!r} lists root class {class_name!r}, no module declares it"
+                )
+        aliases = row.get("root_class_aliases") or {}
+        notes = row.get("root_class_notes") or {}
+        for root_class in row.get("r5_root_classes", []):
+            if root_class in declared or root_class in notes:
+                continue
+            alias = aliases.get(root_class)
+            if alias and alias in declared:
+                continue
+            problems.append(
+                f"{label}: row {row_id!r} R5 root class {root_class!r} is not declared, aliased or noted"
+            )
+    domain_modules = {
+        entry["module"]
+        for entry in entries.values()
+        if "profile" not in entry
+    }
+    for module in sorted(domain_modules - referenced_modules):
+        problems.append(
+            f"{label}: registry module {module!r} is not referenced by any R5 row"
+        )
+    return len(rows)
 
 
 def verify_profile_entry(entry: dict, indexed_manifests: set[Path], problems: list[str]) -> None:
@@ -170,8 +499,11 @@ def verify_index(problems: list[str]) -> dict[str, dict]:
             problems.append(
                 f"registry/index.yaml: `{key}` checksum is {entry.get('checksum')!r}, file has {actual!r}"
             )
+    for entry in entries.values():
         if "profile" in entry:
             verify_profile_entry(entry, indexed_manifests, problems)
+        else:
+            verify_model_entry(entry, problems, entries)
     for model_file in sorted(REGISTRY.glob("*/*/model.selm")):
         if model_file.resolve() not in indexed_files:
             problems.append(
@@ -284,6 +616,7 @@ def verify_fixtures(entries: dict[str, dict], cli: str | None, problems: list[st
         problems.append("tests/fixtures/: no fixture documents")
         return 0
     engine_checks = 0
+    used_entries: set[str] = set()
     for fixture in fixtures:
         text = fixture.read_text()
         uses = USE_PATTERN.findall(text)
@@ -295,6 +628,8 @@ def verify_fixtures(entries: dict[str, dict], cli: str | None, problems: list[st
                 problems.append(
                     f"{fixture.relative_to(ROOT)}: `{module}@{version}` is not in registry/index.yaml"
                 )
+            else:
+                used_entries.add(f"{module}@{version}")
         if cli is None:
             continue
         env = dict(os.environ)
@@ -396,6 +731,10 @@ def verify_fixtures(entries: dict[str, dict], cli: str | None, problems: list[st
                     )
                 else:
                     engine_checks += 1
+    for key in sorted(set(entries) - used_entries):
+        problems.append(
+            f"registry/index.yaml: `{key}` is not exercised by any fixture under tests/fixtures/"
+        )
     return engine_checks
 
 
@@ -407,6 +746,8 @@ def main() -> int:
     problems: list[str] = []
     entries = verify_index(problems)
     canonical_documents = verify_canonical_documents(entries, problems)
+    catalogue_rows = verify_catalogue(entries, problems)
+    transparency_records = verify_transparency(entries, problems)
     engine_checks = verify_fixtures(entries, cli, problems)
     for problem in problems:
         print("FAIL", problem)
@@ -415,6 +756,7 @@ def main() -> int:
     profile_entries = sum(1 for entry in entries.values() if "profile" in entry)
     print(
         f"{len(entries)} registry entries ({profile_entries} profile models), "
+        f"{catalogue_rows} R5 catalogue rows, {transparency_records} transparency records, "
         f"{len(list(FIXTURES.glob('*.sel')))} fixtures, {canonical_documents} canonical LML documents, "
         f"{engine_checks} engine checks, {len(problems)} problems"
     )

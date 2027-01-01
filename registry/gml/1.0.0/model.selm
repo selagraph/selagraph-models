@@ -1,0 +1,34 @@
+lml "1.0"
+
+namespace gml {
+  prefix gml
+  uri "https://www.selagraph.org/ns/gml#"
+}
+
+models Gml {
+  class Feature {
+    attribute geometry, Geometry
+    attribute properties, String
+    attribute crs, String
+    attribute name, String
+    attribute "feature-type", String
+  }
+
+  class Geometry {
+    attribute type, String { cardinality 1 }
+    attribute coordinates, String
+    attribute srs, String
+    attribute geometry, String
+  }
+}
+
+profile gml {
+  class Feature {
+    role: block
+  }
+
+  projection gml { target: "gml" }
+  projection json { target: "json" }
+  projection xml { target: "xml" }
+  projection text { target: "text" }
+}

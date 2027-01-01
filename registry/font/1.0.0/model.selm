@@ -1,0 +1,58 @@
+lml "1.0"
+
+namespace font {
+  prefix font
+  uri "https://www.selagraph.org/ns/font#"
+}
+
+models Font {
+  class Font {
+    attribute family, String { cardinality 1 }
+    attribute style, String
+    attribute weight, String
+    attribute size, String
+    attribute role, FontRole
+    attribute script, String
+    attribute locale, String
+    attribute resolved, Boolean
+    attribute metrics, Metrics
+
+    mapping key_value {
+      map fontFamily to: family
+      map fontRole to: role
+    }
+  }
+
+  class FontFormula {
+    attribute name, String { cardinality 1 }
+    attribute version, String
+    attribute source, String
+    attribute urls, String
+    attribute sha256, String
+    attribute license, String
+  }
+
+  class Metrics {
+    attribute family, String
+    attribute "units-per-em", String
+    attribute ascent, String
+    attribute descent, String
+    attribute "line-gap", String
+  }
+
+  enum FontRole {
+    value body
+    value heading
+    value title
+    value mono
+    value math
+    value footnote
+  }
+}
+
+profile font {
+  projection pdf { target: "pdf" }
+  projection html { target: "html" }
+  projection json { target: "json" }
+  projection text { target: "text" }
+}

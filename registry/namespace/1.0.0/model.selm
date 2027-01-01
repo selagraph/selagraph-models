@@ -1,0 +1,50 @@
+lml "1.0"
+
+namespace ns {
+  prefix namespace
+  uri "https://www.selagraph.org/ns/namespace#"
+}
+
+models Namespace {
+  class Namespace {
+    attribute uri, String { cardinality 1 }
+    attribute prefix, String
+    attribute name, String
+    attribute terms, Term
+    attribute prefixes, Prefix
+    attribute alignments, String
+  }
+
+  class Prefix {
+    attribute name, String { cardinality 1 }
+    attribute uri, String
+    attribute namespace, String
+  }
+
+  class Term {
+    attribute name, String { cardinality 1 }
+    attribute namespace, String
+    attribute iri, String
+    attribute "local-name", String
+    attribute alignment, Alignment
+    attribute correspondence, Correspondence
+  }
+
+  class Alignment {
+    attribute term, String
+    attribute external, String
+    attribute correspondence, Correspondence
+  }
+
+  enum Correspondence {
+    value "same-as"
+    value "close-match"
+    value related
+  }
+}
+
+profile namespace {
+  projection json { target: "json" }
+  projection jsonld { target: "jsonld" }
+  projection text { target: "text" }
+}

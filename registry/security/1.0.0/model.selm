@@ -1,0 +1,100 @@
+lml "1.0"
+
+namespace security {
+  prefix security
+  uri "https://www.selagraph.org/ns/security#"
+}
+
+models Security {
+  class Classification {
+    attribute level, ClassificationLevel
+    attribute scope, String
+    attribute levels, String
+    attribute "default-level", ClassificationLevel
+    attribute "effective-level", ClassificationLevel
+  }
+
+  class Protected {
+    attribute recipients, String
+    attribute algorithm, String
+    attribute deterministic, Boolean
+    attribute key, String
+    attribute view, String
+  }
+
+  class Stored {
+    attribute algorithm, String
+    attribute address, String
+    attribute muted, Boolean
+    attribute immutable, Boolean
+  }
+
+  class ChainAnchor {
+    attribute parents, String
+    attribute signer, String
+    attribute timestamp, String
+    attribute "payload-hash", String
+    attribute signature, String
+  }
+
+  class Policy {
+    attribute "trust-root", String
+    attribute "monotonic-timestamps", Boolean
+    attribute rule, String
+    attribute condition, String
+    attribute holder, String
+    attribute capability, String
+  }
+
+  class Escrow {
+    attribute holder, String
+    attribute algorithm, String
+  }
+
+  class Key {
+    attribute name, String { cardinality 1 }
+    attribute method, String
+    attribute kdf, String
+  }
+
+  class Cert {
+    attribute name, String { cardinality 1 }
+    attribute "sha3-256", String
+  }
+
+  class Threshold {
+    attribute group, String
+    attribute k, String
+    attribute n, String
+  }
+
+  class Rotation {
+    attribute predecessor, String
+    attribute successor, String
+  }
+
+  class DeclassifyAt {
+    attribute time, String
+    attribute notary, String
+  }
+
+  class Capability {
+    attribute holder, String
+    attribute capability, String
+    attribute grant, String
+  }
+
+  enum ClassificationLevel {
+    value public
+    value internal
+    value confidential
+    value secret
+  }
+}
+
+profile security {
+  projection html { target: "html" }
+  projection json { target: "json" }
+  projection jsonld { target: "jsonld" }
+  projection text { target: "text" }
+}

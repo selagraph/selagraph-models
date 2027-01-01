@@ -1,0 +1,29 @@
+lml "1.0"
+
+namespace han {
+  prefix han
+  uri "https://www.selagraph.org/ns/han#"
+}
+
+models Han {
+  class HanDate {
+    attribute era, String { cardinality 1 }
+    attribute year, String
+    attribute month, String
+    attribute day, String
+    attribute date, String
+    attribute calendar, String
+  }
+
+  class HanEra {
+    attribute name, String
+    attribute start, String
+    attribute end, String
+  }
+}
+
+profile han {
+  projection html { target: "html" }
+  projection json { target: "json" }
+  projection text { target: "text" }
+}

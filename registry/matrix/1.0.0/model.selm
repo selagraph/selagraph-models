@@ -1,0 +1,35 @@
+lml "1.0"
+
+namespace matrix {
+  prefix matrix
+  uri "https://www.selagraph.org/ns/matrix#"
+}
+
+models Matrix {
+  class Symbol {
+    attribute kind, SymbolKind { cardinality 1 }
+    attribute value, String { cardinality 1 }
+    attribute format, String
+    attribute "error-correction", String
+    attribute size, String
+    attribute "quiet-zone", String
+  }
+
+  enum SymbolKind {
+    value qr
+    value barcode
+    value datamatrix
+    value aztec
+    value pdf417
+  }
+}
+
+profile matrix {
+  class Symbol {
+    role: block
+  }
+
+  projection svg { target: "svg" }
+  projection json { target: "json" }
+  projection text { target: "text" }
+}
