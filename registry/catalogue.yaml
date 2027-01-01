@@ -7,7 +7,10 @@
 # maps to a differently named class of the published model. Every R5 row has
 # at least one published module and every registry module of the standard
 # library appears in at least one row; tests/verify_registry.py verifies the
-# lock and the declared classes.
+# lock and the declared classes. The compliance-kit models published outside
+# R5 are locked in `compliance_kits.rows` below (one row per 2027 compliance
+# kit); every published domain module appears in a `rows` or a
+# `compliance_kits.rows` row.
 catalogue: selagraph-r5
 source: 'selagraph/docs sources/r5 (Selagraph R5: Model library catalogue)'
 rows:
@@ -445,3 +448,41 @@ rows:
   - Formula
   - FormulaTree
   - Variable
+# The 2027 compliance-kit models are domain models published outside the 27
+# rows of R5: each kit row names the kit in selagraph/selagraph, its registry
+# module and the root classes the published model declares. Every published
+# domain module of the registry appears in a row of `rows` or of
+# `compliance_kits.rows`; tests/verify_registry.py verifies both.
+compliance_kits:
+  source: 'selagraph/selagraph compliance-kits (2027 compliance kits)'
+  rows:
+  - id: machinery
+    kit: compliance-kits/machinery-2023-1230
+    instrument: 'Regulation (EU) 2023/1230 (Machinery Regulation)'
+    modules:
+    - machinery
+    scope: digital instructions and technical documentation
+    root_classes:
+    - InstructionSet
+    - InstructionItem
+    - TechnicalDocumentation
+  - id: dpp
+    kit: compliance-kits/battery-passport-2023-1542
+    instrument: 'Regulation (EU) 2023/1542 (Batteries Regulation)'
+    modules:
+    - dpp
+    scope: the battery passport (digital product passport)
+    root_classes:
+    - BatteryPassport
+    - BatteryModelData
+    - DismantlingInformation
+    - IndividualBatteryData
+  - id: cra
+    kit: compliance-kits/cra-2024-2847
+    instrument: 'Regulation (EU) 2024/2847 (Cyber Resilience Act)'
+    modules:
+    - cra
+    scope: user information and instructions
+    root_classes:
+    - UserInformation
+    - Instruction

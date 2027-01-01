@@ -1,7 +1,8 @@
 # Releasing and immutability
 
 The registry is released as a whole: a tag names a validated, immutable snapshot
-of `registry/`, its index, the R5 catalogue lock and the transparency record.
+of `registry/`, its index, the catalogue lock (the 27 R5 rows and the
+compliance-kit rows) and the transparency record.
 Release version numbers, tag names and signing identities are the owner's
 decision; the repository never creates a release or pushes a tag by itself.
 
@@ -12,10 +13,18 @@ decision; the repository never creates a release or pushes a tag by itself.
 - The identity fields of a published `registry/index.yaml` entry (module,
   version, checksum, path, namespace) never change. Additive metadata
   (description, licence, provenance, root classes) may be completed.
+- The one contract package is `registry/selm/1.0`: the `selm` profile model is
+  pinned to the canonical LML interchange contract version (`1.0`, Extension
+  12), not to a release version. While the contract version is `1.0`, the
+  model is corrected in place when the contract specifies an attribute the
+  published model lacks (Edition 1.0's `acyclic` attribute of `selm::Class`);
+  its model bytes, checksum, index entry and transparency record follow. Every
+  other published version, and the external `primmel` package, is immutable.
 - `tests/check_immutability.py --base <pull-request-base>` is the gate: it
   compares a pull request against its base commit and fails on any change to a
-  published version directory or identity field. CI runs it on every pull
-  request with `fetch-depth: 0`.
+  published version directory or identity field (other than the documented
+  `registry/selm/1.0` contract correction). CI runs it on every pull request
+  with `fetch-depth: 0`.
 - A release tag is immutable: never move, delete or force-push a release tag.
   If a release is wrong, publish a new version and a new tag.
 
@@ -25,9 +34,9 @@ A release tag must point at a commit where, on the tag workflow and in the
 normal CI:
 
 1. `python3 tests/verify_registry.py` reports 0 problems (checksums, `.selm`
-   declarations, root classes, aliases, the R5 catalogue lock, the
-   transparency chain, fixtures; and the engine checks when a CLI is
-   available);
+   declarations, root classes, aliases, the R5 catalogue lock and the
+   compliance-kit rows, the transparency chain, fixtures; and the engine
+   checks when a CLI is available);
 2. `python3 tools/transparency.py verify` reports a valid chain;
 3. `python3 -m unittest discover -s tests -p "test_*.py"` is green.
 
@@ -49,8 +58,10 @@ record_hash = sha3-256(canonical_json({seq, module, version, checksum, path, pre
 The first record's `prev` is the all-zero genesis digest; each later record
 chains the previous `record_hash`; `head` is the last `record_hash`. Changing
 a published model, its checksum or an index entry breaks the chain and the
-validator fails. The record is regenerated only when the index legitimately
-gains a new published version; an old record is never rewritten.
+validator fails. The record is regenerated when the index legitimately gains a
+new published version (the new records append to the chain) or when the
+`registry/selm/1.0` contract model is corrected (the `selm` record and the
+records after it follow the new checksum); no other old record is rewritten.
 
 A release may sign the record head without storing any secret in the
 repository:

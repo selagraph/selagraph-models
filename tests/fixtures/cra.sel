@@ -1,0 +1,51 @@
+use cra@1.0.0
+
+{
+type: cra.user-information
+id: user-information
+manufacturer: "Example Devices AG"
+trade-name: "Example Devices"
+postal-address: "Werkstrasse 5, 54321 Examplestadt, Germany"
+email: "security@example.org"
+website: "https://example.org"
+single-point-of-contact: "https://example.org/security/contact"
+cvd-policy-url: "https://example.org/security/coordinated-vulnerability-disclosure"
+product-name: "Example Gateway G1"
+product-type: "Network gateway"
+unique-identification: "EXG-2027-0001"
+intended-purpose: "Connecting industrial sensors to a local network"
+security-environment: "Installed within a trusted plant network"
+essential-functionalities: "Sensor telemetry forwarding and local configuration"
+security-properties: "Secure boot, signed updates, disabled unused services by default"
+risk-circumstances: "Exposure to an untrusted network at the network edge"
+declaration-url: "https://example.org/gateway-g1/eu-declaration-of-conformity"
+technical-security-support: "Security updates and vulnerability handling by the Example Devices security team"
+support-period-end: "2032-12-11"
+sbom-location: "https://example.org/gateway-g1/sbom"
+availability-years: 10
+
+instruction {
+  type: cra.instruction
+  topic: secure-use
+  text: "Install the gateway behind the plant firewall and change the default administrator password."
+  applicable: true
+}
+
+instruction {
+  type: cra.instruction
+  topic: security-updates
+  text: "Security updates are installed from the local update server through the signed update image."
+  applicable: true
+}
+
+instruction {
+  type: cra.instruction
+  topic: automatic-updates-off
+  text: "Automatic installation of security updates is enabled by default; turn it off in Settings > Updates."
+  applicable: true
+}
+}
+
+assert #user-information.availability-years >= 10
+assert count(#user-information.instruction) == 3
+assert count(#user-information.instruction[? topic == "security-updates"]) == 1

@@ -35,6 +35,23 @@ Family aliases (`modspec` -> `requirement`, `plurimath` -> `math`,
 `unitsml` -> `units`) register the canonical model's bytes unchanged under
 the family name; they are not separate models.
 
+## 2027 compliance-kit models
+
+The 2027 compliance-kit models of `selagraph/selagraph` (`compliance-kits/`)
+are published as domain packages at version `1.0.0`:
+
+| Module | Kit | Provenance |
+|---|---|---|
+| `machinery` | `compliance-kits/machinery-2023-1230` | original Selagraph model for the EU Machinery Regulation (EU) 2023/1230 — digital instructions and technical documentation; MIT |
+| `dpp` | `compliance-kits/battery-passport-2023-1542` | original Selagraph model for the EU Batteries Regulation (EU) 2023/1542 — the battery passport (DPP), model and individual battery data and dismantling information; MIT |
+| `cra` | `compliance-kits/cra-2024-2847` | original Selagraph model for the EU Cyber Resilience Act (EU) 2024/2847 — user information and instructions; MIT |
+
+The model bytes are the kit's `model.selm`. Each index entry records its
+`kit` directory and declares the namespace
+`https://www.selagraph.org/ns/<module>#`. The models are locked in
+`registry/catalogue.yaml` under `compliance_kits.rows`, outside the 27 rows
+of R5.
+
 ## Profile model libraries — licence and provenance
 
 This section records the licence and provenance of the canonical LML profile
@@ -54,10 +71,18 @@ model packages in this registry.
   shared extension classes (`Node`, `Slot`, `Region`, `Template`, `View`,
   `Rule`, `Assertion`, `Surface`, `Projection`, `Data`, `Security`,
   `Evaluation`, `Annotation`).
+- **Acyclic constraint**: `Class` declares `acyclic` (`String`, cardinality
+  `0..n`) — the reference slots whose chains the class forbids to cycle
+  (Edition 1.0; Extension 1, *Constraints*; Extension 12, *The Selagraph
+  profile model*). The native declaration is `acyclic: [<slot>, …]` in a
+  profile class block.
 - **Provenance**: original model of the Selagraph project, written for the
   canonical LML interchange contract (selagraph/selagraph#38,
   selagraph/selagraph-models#5); it uses standard LML constructs only and
-  declares `Profile` plus the Selagraph extension classes.
+  declares `Profile` plus the Selagraph extension classes. The 1.0 model was
+  corrected in place for the `acyclic` attribute; its checksum and the
+  transparency record follow (the contract version is `1.0`, not a release
+  version).
 - **Licence**: MIT (Ribose Inc., this repository's `LICENSE`).
 
 ## `primmel` 1.0 — the Primmel profile
@@ -86,4 +111,9 @@ interchange contract (documents `require "selm/1.0"` and
 are the owner's decision. A published model version is immutable — its bytes
 and SHA3-256 checksum are pinned by `registry/index.yaml` and its manifest by
 `profile.checksum`; a change is a new version directory, never an edit in
-place.
+place. The one contract correction is `registry/selm/1.0`: while the contract
+version is `1.0`, the Selagraph-owned profile model is corrected in place when
+the Edition 1.0 contract specifies an attribute the published model lacks
+(the `acyclic` attribute of `selm::Class`), and its checksum and transparency
+record follow; `tests/check_immutability.py` permits this only for that
+package.

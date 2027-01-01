@@ -1,0 +1,57 @@
+use dpp@1.0.0
+
+{
+type: dpp.battery-passport
+id: passport
+identifier: "urn:iso:std:iso:15459:1:AB12345"
+category: industrial
+manufacturer: "Example Cells S.A."
+model: "CellPack 48V 100Ah"
+qr-link: "https://example.org/dpp/AB12345"
+registry: "https://example.org/dpp-registry/AB12345"
+
+model-data {
+  type: dpp.battery-model-data
+  material-composition: "Lithium iron phosphate (LFP), graphite anode"
+  hazardous-substances: "No mercury, cadmium or lead above the threshold"
+  critical-raw-materials: "Lithium, graphite"
+  carbon-footprint: "42 kg CO2e per kWh"
+  responsible-sourcing: "Due diligence report published under Article 52(3)"
+  recycled-content: "Cobalt 16 %, lithium 6 %, nickel 6 %, lead 85 %"
+  rated-capacity: "100 Ah"
+  voltage: "50.0 V nominal"
+  power-capability: "5 kW continuous"
+  expected-lifetime: "4000 cycles"
+  reference-test: "IEC 62660-3 reference cycle test"
+  temperature-range: "-20 °C to 60 °C"
+  warranty: "5 years"
+  round-trip-efficiency: "95 % initial"
+  internal-resistance: "8 mOhm cell, 14 mOhm pack"
+  c-rate: "1C"
+  marking: "Article 13(4) and (5) markings applied"
+  declaration-of-conformity: "https://example.org/doc/AB12345"
+  waste-information: "Collection and recycling information under Article 74(1)"
+  access: public
+
+  dismantling {
+    type: dpp.dismantling-information
+    exploded-diagram: "diagram-01.svg"
+    disassembly-sequence: "10 steps, fasteners listed in sequence"
+    safety-measures: "Discharge to 30 % SoC; wear class 0 gloves"
+    access: legitimate-interest
+  }
+}
+
+individual-data {
+  type: dpp.individual-battery-data
+  performance-durability: "100 Ah rated; 95 % after 1000 cycles"
+  state-of-health: "97 %"
+  status: original
+  use-data: "Charge-discharge cycles: 120; no accidents"
+  access: legitimate-interest
+}
+}
+
+assert #passport.category == "industrial"
+assert #passport.model-data.dismantling.access == "legitimate-interest"
+assert #passport.individual-data.status == "original"

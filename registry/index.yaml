@@ -439,12 +439,12 @@ models:
   spec: R5
 - module: selm
   version: '1.0'
-  checksum: sha3-256:4294a48d68c7adf4707907d9b5a3ba1a7ccb83e20b8f75ff87431a1144437788
+  checksum: sha3-256:777bfc6136577ac67f6371ab9d3150331e659958c78d39110fb43238489e161e
   path: registry/selm/1.0/model.selm
   namespace: https://www.selagraph.org/ns/selm#
-  description: The Selagraph LML profile model — the Profile manifest, the Selagraph authoring-lens classes (ProfileBlock, Class, ContentModel, Param, Function, Config, Meta, Shorthand, SurfaceMember, ConfigOption, MetaSlot) and the shared extension classes (node, slot, region, template, view, rule, assertion, surface, projection, data, security, evaluation, annotation).
+  description: The Selagraph LML profile model — the Profile manifest, the Selagraph authoring-lens classes (ProfileBlock, Class — with its acyclic reference-slot constraint —, ContentModel, Param, Function, Config, Meta, Shorthand, SurfaceMember, ConfigOption, MetaSlot) and the shared extension classes (node, slot, region, template, view, rule, assertion, surface, projection, data, security, evaluation, annotation).
   license: MIT
-  provenance: selagraph/selagraph-models registry/selm; original canonical LML profile model (profile 1.0).
+  provenance: selagraph/selagraph-models registry/selm; original canonical LML profile model (profile 1.0), corrected for the Edition 1.0 acyclic constraint on selm::Class.
   profile:
     name: selm
     version: '1.0'
@@ -496,3 +496,42 @@ models:
     - state-machine
     - form
     - passport
+- module: machinery
+  version: 1.0.0
+  checksum: sha3-256:7c1c2ab1929f9bdf797bf0ce35d74cd1e1de4ae6055a96c078b1ee9700ec506b
+  path: registry/machinery/1.0.0/model.selm
+  namespace: https://www.selagraph.org/ns/machinery#
+  description: The EU Machinery Regulation (EU) 2023/1230 compliance-kit model — digital instruction sets, instruction items and technical documentation.
+  root_classes:
+  - InstructionSet
+  - InstructionItem
+  - TechnicalDocumentation
+  license: MIT
+  provenance: selagraph/selagraph compliance-kits/machinery-2023-1230 (2027 compliance kit proposal); original Selagraph model, MIT.
+  kit: compliance-kits/machinery-2023-1230
+- module: dpp
+  version: 1.0.0
+  checksum: sha3-256:395dbd3fa9b565da8854c948d585fd2d77b6b018a9e0ef725b224ffa71a1604b
+  path: registry/dpp/1.0.0/model.selm
+  namespace: https://www.selagraph.org/ns/dpp#
+  description: The EU battery passport (digital product passport) compliance-kit model — the battery passport, model and individual battery data, and dismantling information.
+  root_classes:
+  - BatteryPassport
+  - BatteryModelData
+  - DismantlingInformation
+  - IndividualBatteryData
+  license: MIT
+  provenance: selagraph/selagraph compliance-kits/battery-passport-2023-1542 (2027 compliance kit proposal); original Selagraph model, MIT.
+  kit: compliance-kits/battery-passport-2023-1542
+- module: cra
+  version: 1.0.0
+  checksum: sha3-256:347e4b0c4b493eb61b7479c712e77516e95fa06f58c25cbb663a5b6139d87865
+  path: registry/cra/1.0.0/model.selm
+  namespace: https://www.selagraph.org/ns/cra#
+  description: The EU Cyber Resilience Act (EU) 2024/2847 compliance-kit model — user information and instructions.
+  root_classes:
+  - UserInformation
+  - Instruction
+  license: MIT
+  provenance: selagraph/selagraph compliance-kits/cra-2024-2847 (2027 compliance kit proposal); original Selagraph model, MIT.
+  kit: compliance-kits/cra-2024-2847

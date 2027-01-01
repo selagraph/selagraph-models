@@ -227,15 +227,36 @@ entries:
 - seq: 32
   module: selm
   version: '1.0'
-  checksum: sha3-256:4294a48d68c7adf4707907d9b5a3ba1a7ccb83e20b8f75ff87431a1144437788
+  checksum: sha3-256:777bfc6136577ac67f6371ab9d3150331e659958c78d39110fb43238489e161e
   path: registry/selm/1.0/model.selm
   prev: sha3-256:d4b30dca47797ec0bf18323605da0b1af0273065fba55586c3a0f8cf74e1647e
-  record_hash: sha3-256:f4a8ca05fa1553bb6d859d879190e353bc9a710a4b5a003d7eaef3c2e59f80c7
+  record_hash: sha3-256:b8b7d39b13ca939d7ed337eac214b80c925e81a4a6b0ae66d30e91990f9668e6
 - seq: 33
   module: primmel
   version: '1.0'
   checksum: sha3-256:bf66d14576fbec28d609b4c827bb124a9556f2c9eaabc2d17f1221fd9b55c7ea
   path: registry/primmel/1.0/model.selm
-  prev: sha3-256:f4a8ca05fa1553bb6d859d879190e353bc9a710a4b5a003d7eaef3c2e59f80c7
-  record_hash: sha3-256:38af4878e39ada9d41efc668c0ca59bbf5ccc37a47de50187f28abfd0a528267
-head: sha3-256:38af4878e39ada9d41efc668c0ca59bbf5ccc37a47de50187f28abfd0a528267
+  prev: sha3-256:b8b7d39b13ca939d7ed337eac214b80c925e81a4a6b0ae66d30e91990f9668e6
+  record_hash: sha3-256:c84084b0e7c388a48533078a1236e78b82514c5368b88cb2d1c171334406155b
+- seq: 34
+  module: machinery
+  version: 1.0.0
+  checksum: sha3-256:7c1c2ab1929f9bdf797bf0ce35d74cd1e1de4ae6055a96c078b1ee9700ec506b
+  path: registry/machinery/1.0.0/model.selm
+  prev: sha3-256:c84084b0e7c388a48533078a1236e78b82514c5368b88cb2d1c171334406155b
+  record_hash: sha3-256:4b63f64617f6637347722a1c6b26cae192086bbb16c54ff427a40f01626fdacc
+- seq: 35
+  module: dpp
+  version: 1.0.0
+  checksum: sha3-256:395dbd3fa9b565da8854c948d585fd2d77b6b018a9e0ef725b224ffa71a1604b
+  path: registry/dpp/1.0.0/model.selm
+  prev: sha3-256:4b63f64617f6637347722a1c6b26cae192086bbb16c54ff427a40f01626fdacc
+  record_hash: sha3-256:40bace844156b1045a65b406c111eb4c34db1377c042ee7c4be7940bd64a949a
+- seq: 36
+  module: cra
+  version: 1.0.0
+  checksum: sha3-256:347e4b0c4b493eb61b7479c712e77516e95fa06f58c25cbb663a5b6139d87865
+  path: registry/cra/1.0.0/model.selm
+  prev: sha3-256:40bace844156b1045a65b406c111eb4c34db1377c042ee7c4be7940bd64a949a
+  record_hash: sha3-256:d1576fef6f3aa622c89351c45a55d389407b04db4c42b3287c7edbc5ba60cd15
+head: sha3-256:d1576fef6f3aa622c89351c45a55d389407b04db4c42b3287c7edbc5ba60cd15

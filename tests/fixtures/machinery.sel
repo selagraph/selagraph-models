@@ -1,0 +1,46 @@
+use machinery@1.0.0
+
+{
+type: machinery.instruction-set
+id: instructions
+manufacturer: "Example Machinery GmbH, Industriestrasse 1, 12345 Examplestadt"
+designation: "Rice Mill RM-200"
+intended-use: "Milling rice in a fixed installation"
+language: en
+digital: true
+online-url: "https://example.org/machinery/rm-200/instructions"
+retention-years: 10
+access-marking: "QR code on the machine nameplate"
+paper-on-request: true
+non-professional: false
+safety-paper: false
+declaration-url: "https://example.org/machinery/rm-200/eu-declaration-of-conformity"
+
+item {
+  type: machinery.instruction-item
+  code: manufacturer-details
+  text: "Business name and full address of the manufacturer and authorised representative."
+}
+
+item {
+  type: machinery.instruction-item
+  code: declaration-of-conformity
+  text: "Internet address of the EU declaration of conformity."
+  applicable: true
+}
+}
+
+{
+type: machinery.technical-documentation
+id: technical-documentation
+description: "Technical documentation for the Rice Mill RM-200."
+risk-assessment: "Risk assessment for the milling chamber."
+instructions: "Copy of the instructions for use in Annex III, point 1.7.4.2."
+source-code: "Available to market surveillance authorities on reasoned request."
+self-evolving: "Not applicable; the safety functions are not self-evolving."
+}
+
+assert #instructions.online-url != nil
+assert #instructions.retention-years >= 10
+assert count(#instructions.item) == 2
+assert count(#instructions.item[? code == "manufacturer-details"]) == 1

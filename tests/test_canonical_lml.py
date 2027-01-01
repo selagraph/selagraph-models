@@ -195,6 +195,7 @@ class ProfileManifestTest(unittest.TestCase):
                 "nature",
                 "layer",
                 "attributes",
+                "acyclic",
             }
             | documentation,
             "ContentModel": {"requires", "allows", "title"},
@@ -351,6 +352,13 @@ class ProfileManifestTest(unittest.TestCase):
                     f"selm::{class_name} carries the documentation field {field_name}",
                 )
 
+    def test_selm_class_declares_the_acyclic_constraint(self):
+        """Edition 1.0 resolves SG-Ref-002 through the acyclic attribute of
+        selm::Class (Extension 12, Extension 1, *Constraints*)."""
+        declared = self.models["selm"].classes["Class"]["attributes"]
+        self.assertIn("acyclic", declared)
+        self.assertEqual(declared["acyclic"].cardinality, "0..n")
+
     def test_valid_manifests_field_point_and_match_models(self):
         for name, reserved in c.RESERVED_PROFILES.items():
             text = self.manifests[name]
@@ -481,6 +489,28 @@ class RegistryTest(unittest.TestCase):
                     f"row {row['id']} names unindexed module {module}",
                 )
 
+    def test_compliance_kit_models_are_published_and_catalogued(self):
+        problems: list[str] = []
+        entries = verify_registry.verify_index(problems)
+        self.assertEqual(problems, [])
+        data = verify_registry.yaml.safe_load(verify_registry.CATALOGUE.read_text())
+        rows = data["compliance_kits"]["rows"]
+        self.assertEqual({row["id"] for row in rows}, {"machinery", "dpp", "cra"})
+        for row in rows:
+            self.assertTrue(row["kit"].startswith("compliance-kits/"))
+            for module in row["modules"]:
+                entry = entries[f"{module}@1.0.0"]
+                self.assertEqual(entry["kit"], row["kit"])
+                self.assertEqual(
+                    entry["namespace"], f"https://www.selagraph.org/ns/{module}#"
+                )
+                inspected = verify_registry.inspect_selm(
+                    (verify_registry.ROOT / entry["path"]).read_text()
+                )
+                self.assertTrue(inspected["projections"])
+                for class_name in row["root_classes"]:
+                    self.assertIn(class_name, inspected["classes"])
+
     def test_registry_models_declare_their_root_classes_and_projections(self):
         problems: list[str] = []
         entries = verify_registry.verify_index(problems)
@@ -561,6 +591,61 @@ class RegistryTest(unittest.TestCase):
             problems,
         )
         self.assertTrue(any("26 rows" in problem for problem in problems), problems)
+
+
+    def test_missing_compliance_kit_row_is_reported(self):
+        with tempfile.TemporaryDirectory(prefix="selagraph-catalogue-") as directory:
+            temp = Path(directory)
+            shutil.copytree(REGISTRY, temp / "registry")
+            catalogue = temp / "registry" / "catalogue.yaml"
+            data = verify_registry.yaml.safe_load(catalogue.read_text())
+            data["compliance_kits"]["rows"] = [
+                row
+                for row in data["compliance_kits"]["rows"]
+                if row["id"] != "dpp"
+            ]
+            catalogue.write_text(verify_registry.yaml.safe_dump(data, sort_keys=False))
+            old_catalogue = verify_registry.CATALOGUE
+            try:
+                verify_registry.CATALOGUE = catalogue
+                problems: list[str] = []
+                entries = verify_registry.verify_index(problems)
+                self.assertEqual(problems, [])
+                verify_registry.verify_catalogue(entries, problems)
+            finally:
+                verify_registry.CATALOGUE = old_catalogue
+        self.assertTrue(
+            any(
+                "dpp" in problem and "not referenced" in problem
+                for problem in problems
+            ),
+            problems,
+        )
+
+    def test_mismatched_compliance_kit_is_reported(self):
+        with tempfile.TemporaryDirectory(prefix="selagraph-catalogue-") as directory:
+            temp = Path(directory)
+            shutil.copytree(REGISTRY, temp / "registry")
+            catalogue = temp / "registry" / "catalogue.yaml"
+            data = verify_registry.yaml.safe_load(catalogue.read_text())
+            data["compliance_kits"]["rows"][0]["kit"] = "compliance-kits/other"
+            catalogue.write_text(verify_registry.yaml.safe_dump(data, sort_keys=False))
+            old_catalogue = verify_registry.CATALOGUE
+            try:
+                verify_registry.CATALOGUE = catalogue
+                problems: list[str] = []
+                entries = verify_registry.verify_index(problems)
+                self.assertEqual(problems, [])
+                verify_registry.verify_catalogue(entries, problems)
+            finally:
+                verify_registry.CATALOGUE = old_catalogue
+        self.assertTrue(
+            any(
+                "compliance row" in problem and "does not match index entry" in problem
+                for problem in problems
+            ),
+            problems,
+        )
 
 
 if __name__ == "__main__":
