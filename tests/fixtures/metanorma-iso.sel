@@ -1,0 +1,70 @@
+use metanorma-iso@1.0.0
+
+{
+type: metanorma-iso.document
+id: iso-rice
+title: Rice — Specification
+doctype: international-standard
+flavor: iso
+status: published
+language: en
+script: latn
+revdate: "2026-12-27"
+edition: "2"
+
+metadata {
+  type: metanorma-iso.metadata
+  title: Rice — Specification
+  language: en
+  revdate: "2026-12-27"
+  edition: "2"
+}
+
+bibdata {
+  type: metanorma-iso.bibdata
+  title: Rice — Specification
+  docnumber: "712"
+  partnumber: "1"
+  edition: "2"
+  stage: "60"
+  substage: "60.60"
+  language: en
+  script: latn
+  revdate: "2026-12-27"
+  tc: "ISO/TC 34"
+  sc: "SC 4"
+}
+}
+
+~~
+type: metanorma-iso.foreword
+title-from: metanorma-iso.foreword
+
+The foreword.
+
+~~ Scope
+type: metanorma-iso.scope
+title-from: metanorma-iso.scope
+
+This International Standard specifies minimum requirements for rice.
+
+~~ Test methods
+type: metanorma-iso.clause
+id: test-methods
+
+{
+type: metanorma-iso.paragraph
+text: Determine the moisture content in accordance with ISO 712.
+}
+
+~~
+type: metanorma-iso.bibliography
+title-from: metanorma-iso.bibliography
+
+{
+type: metanorma-iso.bibliography-entry
+id: iso712
+title: Rice — Determination of moisture content
+reference: "ISO 712:2009"
+normative: false
+}

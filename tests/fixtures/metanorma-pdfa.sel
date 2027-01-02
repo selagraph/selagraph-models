@@ -1,0 +1,63 @@
+use metanorma-pdfa@1.0.0
+
+{
+type: metanorma-pdfa.document
+id: pdfa-rice
+title: Rice — Specification
+doctype: technical-specification
+flavor: pdfa
+status: published
+language: en
+script: latn
+revdate: "2026-12-27"
+
+metadata {
+  type: metanorma-pdfa.metadata
+  title: Rice — Specification
+  language: en
+  revdate: "2026-12-27"
+}
+
+bibdata {
+  type: metanorma-pdfa.bibdata
+  title: Rice — Specification
+  docnumber: "712"
+  edition: "1"
+  language: en
+  script: latn
+  revdate: "2026-12-27"
+}
+}
+
+~~
+type: metanorma-pdfa.foreword
+title-from: metanorma-pdfa.foreword
+
+The foreword.
+
+~~
+type: metanorma-pdfa.scope
+title-from: metanorma-pdfa.scope
+
+This document specifies requirements for rice archived in PDF/A.
+
+~~ Test methods
+type: metanorma-pdfa.clause
+id: test-methods
+
+{
+type: metanorma-pdfa.paragraph
+text: Determine the moisture content in accordance with ISO 712.
+}
+
+~~
+type: metanorma-pdfa.bibliography
+title-from: metanorma-pdfa.bibliography
+
+{
+type: metanorma-pdfa.bibliography-entry
+id: iso712
+title: Rice — Determination of moisture content
+reference: "ISO 712:2009"
+normative: false
+}

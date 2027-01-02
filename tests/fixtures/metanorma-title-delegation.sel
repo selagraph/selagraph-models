@@ -1,0 +1,29 @@
+use metanorma@1.0.0
+
+~~ { metanorma.foreword }
+
+The foreword describes the revision of this specification.
+
+~~ { metanorma.introduction }
+
+The introduction sets out the scope of the rice model.
+
+~~ { metanorma.scope }
+
+This document specifies minimum requirements for rice.
+
+~~ { metanorma.normref }
+
+The normative references are cited in the body.
+
+~~ { metanorma.terms }
+
+The terms and definitions are those of the rice model.
+
+~~ { metanorma.annex }
+
+The annex is informative.
+
+~~ { metanorma.bibliography }
+
+The bibliography lists the cited publications.

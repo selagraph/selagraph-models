@@ -535,3 +535,237 @@ models:
   license: MIT
   provenance: selagraph/selagraph compliance-kits/cra-2024-2847 (2027 compliance kit proposal); original Selagraph model, MIT.
   kit: compliance-kits/cra-2024-2847
+- module: metanorma
+  version: 1.0.0
+  checksum: sha3-256:8ad68637fa8dd6a8fae1714068ccc55a0e1daf36f3818df970b96d4aa3ca5cf0
+  path: registry/metanorma/1.0.0/model.selm
+  namespace: https://www.selagraph.org/ns/metanorma#
+  description: The canonical Metanorma document profile model — document, section and boilerplate subclasses, blocks, inline roles, metadata and bibdata, enums, localized title regions and document-profile title bindings.
+  root_classes:
+  - Document
+  - Section
+  - Foreword
+  - Introduction
+  - Scope
+  - Normref
+  - Terms
+  - Clause
+  - Annex
+  - Bibliography
+  - Block
+  - Paragraph
+  - List
+  - Table
+  - Figure
+  - Admonition
+  - Example
+  - Formula
+  - SourceCode
+  - Quote
+  - BibliographyEntry
+  - Inline
+  - Metadata
+  - Bibdata
+  - Term
+  license: MIT
+  provenance: selagraph/selagraph-models registry/metanorma; original Selagraph model of the Metanorma document profile derived from the Metanorma document models (metanorma/metanorma, MIT).
+- module: metanorma-iso
+  version: 1.0.0
+  checksum: sha3-256:58023f793c2f2de67932be26ec7d133c22d86e7c439a346d7d2f986263b14404
+  path: registry/metanorma-iso/1.0.0/model.selm
+  namespace: https://www.selagraph.org/ns/metanorma-iso#
+  description: The Metanorma ISO document profile model — the core Metanorma document vocabulary in the metanorma-iso namespace with ISO localized title regions and class title bindings.
+  root_classes:
+  - Document
+  - Section
+  - Foreword
+  - Introduction
+  - Scope
+  - Normref
+  - Terms
+  - Clause
+  - Annex
+  - Bibliography
+  - Block
+  - Paragraph
+  - List
+  - Table
+  - Figure
+  - Admonition
+  - Example
+  - Formula
+  - SourceCode
+  - Quote
+  - BibliographyEntry
+  - Inline
+  - Metadata
+  - Bibdata
+  - Term
+  license: MIT
+  provenance: selagraph/selagraph-models registry/metanorma-iso; original Selagraph model of the Metanorma ISO document profile sharing the core Metanorma vocabulary (metanorma/metanorma, MIT).
+- module: metanorma-iho
+  version: 1.0.0
+  checksum: sha3-256:dc86369eff6804d1056a621a0731c2652f7a5a57f1190e76ced7ed74c823f6f5
+  path: registry/metanorma-iho/1.0.0/model.selm
+  namespace: https://www.selagraph.org/ns/metanorma-iho#
+  description: The Metanorma IHO document profile model — the core Metanorma document vocabulary in the metanorma-iho namespace with IHO localized title regions and class title bindings.
+  root_classes:
+  - Document
+  - Section
+  - Foreword
+  - Introduction
+  - Scope
+  - Normref
+  - Terms
+  - Clause
+  - Annex
+  - Bibliography
+  - Block
+  - Paragraph
+  - List
+  - Table
+  - Figure
+  - Admonition
+  - Example
+  - Formula
+  - SourceCode
+  - Quote
+  - BibliographyEntry
+  - Inline
+  - Metadata
+  - Bibdata
+  - Term
+  license: MIT
+  provenance: selagraph/selagraph-models registry/metanorma-iho; original Selagraph model of the Metanorma IHO document profile sharing the core Metanorma vocabulary (metanorma/metanorma, MIT).
+- module: metanorma-bipm
+  version: 1.0.0
+  checksum: sha3-256:1416e00d51d7727212df5e689f3bcb029981dda09eda2b94fad12c599881f80e
+  path: registry/metanorma-bipm/1.0.0/model.selm
+  namespace: https://www.selagraph.org/ns/metanorma-bipm#
+  description: The Metanorma BIPM document profile model — the core Metanorma document vocabulary in the metanorma-bipm namespace with BIPM localized title regions and class title bindings.
+  root_classes:
+  - Document
+  - Section
+  - Foreword
+  - Introduction
+  - Scope
+  - Normref
+  - Terms
+  - Clause
+  - Annex
+  - Bibliography
+  - Block
+  - Paragraph
+  - List
+  - Table
+  - Figure
+  - Admonition
+  - Example
+  - Formula
+  - SourceCode
+  - Quote
+  - BibliographyEntry
+  - Inline
+  - Metadata
+  - Bibdata
+  - Term
+  license: MIT
+  provenance: selagraph/selagraph-models registry/metanorma-bipm; original Selagraph model of the Metanorma BIPM document profile sharing the core Metanorma vocabulary (metanorma/metanorma, MIT).
+- module: metanorma-pdfa
+  version: 1.0.0
+  checksum: sha3-256:d1bb1cf0a44788321590a4ab2b0285bd52c7dbf3c055d60b9abc5a26e7ee69d1
+  path: registry/metanorma-pdfa/1.0.0/model.selm
+  namespace: https://www.selagraph.org/ns/metanorma-pdfa#
+  description: The Metanorma PDF/A document profile model — the core Metanorma document vocabulary in the metanorma-pdfa namespace with PDF/A localized title regions and class title bindings.
+  root_classes:
+  - Document
+  - Section
+  - Foreword
+  - Introduction
+  - Scope
+  - Normref
+  - Terms
+  - Clause
+  - Annex
+  - Bibliography
+  - Block
+  - Paragraph
+  - List
+  - Table
+  - Figure
+  - Admonition
+  - Example
+  - Formula
+  - SourceCode
+  - Quote
+  - BibliographyEntry
+  - Inline
+  - Metadata
+  - Bibdata
+  - Term
+  license: MIT
+  provenance: selagraph/selagraph-models registry/metanorma-pdfa; original Selagraph model of the Metanorma PDF/A document profile sharing the core Metanorma vocabulary (metanorma/metanorma, MIT).
+- module: metanorma-generic
+  version: 1.0.0
+  checksum: sha3-256:56d1e89eeb37e09c327c8191330eecf47b568d74766182c445fa8e36d3d346f1
+  path: registry/metanorma-generic/1.0.0/model.selm
+  namespace: https://www.selagraph.org/ns/metanorma-generic#
+  description: The Metanorma generic document profile model — the core Metanorma document vocabulary in the metanorma-generic namespace with generic localized title regions and class title bindings.
+  root_classes:
+  - Document
+  - Section
+  - Foreword
+  - Introduction
+  - Scope
+  - Normref
+  - Terms
+  - Clause
+  - Annex
+  - Bibliography
+  - Block
+  - Paragraph
+  - List
+  - Table
+  - Figure
+  - Admonition
+  - Example
+  - Formula
+  - SourceCode
+  - Quote
+  - BibliographyEntry
+  - Inline
+  - Metadata
+  - Bibdata
+  - Term
+  license: MIT
+  provenance: selagraph/selagraph-models registry/metanorma-generic; original Selagraph model of the Metanorma generic document profile sharing the core Metanorma vocabulary (metanorma/metanorma, MIT).
+- module: mxg
+  version: 1.0.0
+  checksum: sha3-256:31207cbdb6564fdba7c22fbd6f571b21dcc198c9978d6801952b5531ed10a725
+  path: registry/mxg/1.0.0/model.selm
+  namespace: https://www.selagraph.org/ns/mxg#
+  description: The MXG configuration and projection model — Config::File root and the nested data source, component, expansion, model, process, output, view, layout, profile, site, redirect and projection classes, attributes and key mappings.
+  root_classes:
+  - Config.File
+  - Config.Component
+  - Config.DataSource
+  - Config.Expansion
+  - Config.Layout
+  - Config.Model
+  - Config.Output
+  - Config.Process
+  - Config.Profile
+  - Config.Redirect
+  - Config.Site
+  - Config.View
+  - Projection.Compose
+  - Projection.Definition
+  - Projection.Emit
+  - Projection.Fidelity
+  - Projection.Parameter
+  - Projection.Predicate
+  - Projection.ProfileBinding
+  - Projection.Query
+  - Projection.TransformDeclaration
+  license: MIT
+  provenance: Generated from the NextGraph::Config::* and NextGraph::Projection::* LML models of metanorma/next-graph (generated/schema/lml/config and projection, MIT) by tools/generate_mxg_model.py.
